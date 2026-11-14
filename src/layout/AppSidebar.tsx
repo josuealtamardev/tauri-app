@@ -3,8 +3,7 @@ import { Link, useLocation } from "react-router";
 
 // Importamos los iconos necesarios de Font Awesome
 import { 
-  faGauge, 
-  faTicketAlt, 
+  faGauge,
   faChevronDown, 
   faEllipsisH 
 } from '@fortawesome/free-solid-svg-icons';
@@ -37,32 +36,8 @@ const navItems: NavItem[] = [
       />
     ),
     name: "Dashboard",
-    path: "/",
+    path: "/dashboard",
     perfil: ["usuario", "administrador"],
-  },
-  {
-    name: "Tickets",
-    perfil: ["usuario", "administrador"],
-    icon: (
-      <FontAwesomeIcon 
-        icon={faTicketAlt as IconProp} 
-        className="text-gray-500 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors w-5 h-5" 
-      />
-    ),
-    subItems: [
-      { 
-        name: "Tickets", 
-        path: "/tickets", 
-        pro: false,
-        perfil: ["administrador", "usuario"]
-      },    
-      { 
-        name: "Categorias", 
-        path: "/categoria-tickets", 
-        pro: false, 
-        perfil: ["administrador"]
-      }
-    ],
   },
 ];
 

@@ -6,8 +6,8 @@ export default function SignIn() {
   return (
     <>
       <PageMeta
-        title="Iniciar Sesión | Sistema de Tickets"
-        description="Panel de acceso para la gestión de tickets de Indheca y Tibernal"
+        title="Iniciar Sesión | Laboratorio Piedad"
+        description="Panel de acceso de Laboratorio Piedad"
       />
       <AuthLayout>
         <SignInForm />

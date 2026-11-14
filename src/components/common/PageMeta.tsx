@@ -1,7 +1,7 @@
 import { HelmetProvider, Helmet } from "react-helmet-async";
 
 const PageMeta = ({ title, description }: { title: string; description: string }) => {
-  const fullTitle = `${title} | Sistema de Tickets`;
+  const fullTitle = `${title} | Laboratorio Piedad`;
 
   return (
     <Helmet>
