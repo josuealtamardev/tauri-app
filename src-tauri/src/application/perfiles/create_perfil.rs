@@ -1,33 +1,42 @@
+use std::sync::Arc;
+
+use crate::domain::error::AppError;
 use crate::domain::perfiles::entity::Perfil;
 use crate::domain::perfiles::repository::PerfilRepository;
-use std::sync::Arc;
+use crate::domain::permisos::repository::PermisoRepository;
+use crate::domain::time;
+use super::set_perfil_permisos::validar_permisos;
 
 pub struct CreatePerfilUseCase {
     perfil_repository: Arc<dyn PerfilRepository>,
+    permiso_repository: Arc<dyn PermisoRepository>,
 }
 
 impl CreatePerfilUseCase {
-    pub fn new(perfil_repository: Arc<dyn PerfilRepository>) -> Self {
-        Self { 
-            perfil_repository 
-        }
+    pub fn new(
+        perfil_repository: Arc<dyn PerfilRepository>,
+        permiso_repository: Arc<dyn PermisoRepository>,
+    ) -> Self {
+        Self { perfil_repository, permiso_repository }
     }
 
-    pub async fn execute(&self, mut perfil: Perfil) -> Result<Perfil, String> {
-        // 1. Validación básica
+    pub async fn execute(&self, mut perfil: Perfil) -> Result<Perfil, AppError> {
+        perfil.nombre = perfil.nombre.trim().to_string();
         if perfil.nombre.is_empty() {
-            return Err("El nombre del perfil es requerido".to_string());
+            return Err(AppError::Validation("El nombre del perfil es requerido".to_string()));
         }
 
-        // 2. Regla de negocio: No permitir nombres duplicados
-        if let Some(_) = self.perfil_repository.find_by_nombre(&perfil.nombre).await? {
-            return Err("El nombre de este perfil ya se encuentra registrado".to_string());
+        if self.perfil_repository.find_by_nombre(&perfil.nombre).await?.is_some() {
+            return Err(AppError::Conflict("El nombre de este perfil ya se encuentra registrado".to_string()));
         }
 
-        // 3. Formatear metadatos de auditoría antes de persistir
-        perfil.created_at = Some(chrono::Utc::now().to_rfc3339());
+        perfil.permisos = validar_permisos(&self.permiso_repository, std::mem::take(&mut perfil.permisos)).await?;
 
-        // 4. Delegar la persistencia a la capa de infraestructura
-        self.perfil_repository.create(perfil).await
+        let now = time::now();
+        perfil.id = None;
+        perfil.created_at = Some(now.clone());
+        perfil.updated_at = Some(now);
+
+        Ok(self.perfil_repository.create(perfil).await?)
     }
 }

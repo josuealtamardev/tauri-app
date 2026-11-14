@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .env.*
 .env
+
+# Datos con hashes de contraseñas (seed del módulo de seguridad)
+src-tauri/seeds/
