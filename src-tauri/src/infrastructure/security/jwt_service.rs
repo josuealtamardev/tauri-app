@@ -1,5 +1,4 @@
 use crate::domain::services::token_service::TokenService;
-use async_trait::async_trait;
 use jsonwebtoken::{encode, decode, Header, Algorithm, EncodingKey, DecodingKey, Validation};
 use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -21,7 +20,6 @@ impl JwtService {
     }
 }
 
-#[async_trait]
 impl TokenService for JwtService {
     fn generate_token(&self, user_id: i64, email: &str) -> Result<String, String> {
         let expiration = SystemTime::now()
@@ -40,7 +38,7 @@ impl TokenService for JwtService {
             &claims,
             &EncodingKey::from_secret(self.secret.as_bytes()),
         )
-        .map_err(|e| format!("Error generando JWT: {}", e.to_string()))
+        .map_err(|e| format!("Error generando JWT: {}", e))
     }
 
     fn validate_token(&self, token: &str) -> Result<i64, String> {
@@ -49,7 +47,7 @@ impl TokenService for JwtService {
             &DecodingKey::from_secret(self.secret.as_bytes()),
             &Validation::new(Algorithm::HS256),
         )
-        .map_err(|e| format!("JWT Inválido: {}", e.to_string()))?;
+        .map_err(|e| format!("JWT Inválido: {}", e))?;
     
         let user_id = token_data.claims.sub.parse::<i64>()
             .map_err(|_| "ID de usuario corrupto en token".to_string())?;

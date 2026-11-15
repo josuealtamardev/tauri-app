@@ -2,58 +2,41 @@ pub mod domain;
 pub mod application;
 pub mod infrastructure;
 pub mod presentation;
+pub mod bootstrap;
 
-use std::sync::{Arc, Mutex};
 use tauri::Manager;
 
-use crate::domain::perfiles::repository::PerfilRepository;
-use crate::domain::services::password_service::PasswordService;
-use crate::domain::services::token_service::TokenService;
-use crate::domain::users::repository::UserRepository;
-
+use crate::bootstrap::{build_state, serve_http};
 use crate::infrastructure::config;
-use crate::infrastructure::database::connection::open_connection;
-use crate::infrastructure::database::schema::bootstrap;
-use crate::infrastructure::database::sqlite_perfil_repository::SqlitePerfilRepository;
-use crate::infrastructure::database::sqlite_user_repository::SqliteUserRepository;
-use crate::infrastructure::security::bcrypt_service::BcryptService;
-use crate::infrastructure::security::jwt_service::JwtService;
-
 use crate::presentation::auth_controller::{login_user_command, renew_token_command};
 use crate::presentation::users_controller::register_user_command;
-
-#[tauri::command]
-fn initialize_app(_app_handle: tauri::AppHandle) -> Result<(), String> {
-    Ok(())
-}
 
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let db_path = config::db_path()?;
-            bootstrap(&db_path)?;
+            let state = build_state(&db_path)?;
 
-            let user_repository: Arc<dyn UserRepository> = Arc::new(SqliteUserRepository {
-                connection: Mutex::new(open_connection(&db_path)?),
-            });
-            let perfil_repository: Arc<dyn PerfilRepository> = Arc::new(SqlitePerfilRepository {
-                connection: Mutex::new(open_connection(&db_path)?),
-            });
-            let password_service: Arc<dyn PasswordService> = Arc::new(BcryptService);
-            let token_service: Arc<dyn TokenService> = Arc::new(JwtService::new(config::jwt_secret()));
+            // 1) Recibe al front por IPC: los comandos `invoke` usan las mismas dependencias que la API.
+            app.manage(state.users.clone());
+            app.manage(state.perfiles.clone());
+            app.manage(state.passwords.clone());
+            app.manage(state.tokens.clone());
 
-            app.manage(user_repository);
-            app.manage(perfil_repository);
-            app.manage(password_service);
-            app.manage(token_service);
+            // 2) Expone la API REST (Axum) en segundo plano mientras la app esté abierta.
+            let addr = config::http_addr();
+            tauri::async_runtime::spawn(async move {
+                if let Err(e) = serve_http(state, addr).await {
+                    eprintln!("❌ API HTTP no disponible: {}", e);
+                }
+            });
 
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             register_user_command,
             login_user_command,
-            renew_token_command,
-            initialize_app
+            renew_token_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
