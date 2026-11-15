@@ -12,7 +12,8 @@ import {
 } from "../application/perfil";
 import type { Perfil, PerfilFormValues, PerfilPermiso } from "../types/perfil";
 import { getErrorMessage } from "../utils/getErrorMessage";
-import { confirmAction, showError, showToast } from "../utils/alerts";
+import { confirmDelete, showError } from "../utils/alerts";
+import { toast } from "../utils/toast";
 
 export const usePerfiles = () => {
   const dispatch = useDispatch();
@@ -35,7 +36,7 @@ export const usePerfiles = () => {
     try {
       const body = permisos ? { ...values, permisos } : values;
       dispatch(perfilActions.onUpsert(await new CreatePerfilUseCase().execute(body)));
-      showToast("Perfil creado");
+      toast.success("Perfil creado");
       return true;
     } catch (err) {
       showError("No se pudo crear el perfil", getErrorMessage(err));
@@ -51,7 +52,7 @@ export const usePerfiles = () => {
         perfil = await new SetPerfilPermisosUseCase().execute(id, permisos);
       }
       dispatch(perfilActions.onUpsert(perfil));
-      showToast("Perfil actualizado");
+      toast.success("Perfil actualizado");
       return true;
     } catch (err) {
       showError("No se pudo actualizar el perfil", getErrorMessage(err));
@@ -60,12 +61,12 @@ export const usePerfiles = () => {
   };
 
   const removePerfil = async (perfil: Perfil): Promise<void> => {
-    const ok = await confirmAction("¿Eliminar perfil?", `Los usuarios con el perfil «${perfil.nombre}» lo perderán.`);
+    const ok = await confirmDelete("¿Eliminar perfil?", `Los usuarios con el perfil «${perfil.nombre}» lo perderán.`);
     if (!ok) return;
     try {
       await new DeletePerfilUseCase().execute(perfil.id);
       dispatch(perfilActions.onRemove(perfil.id));
-      showToast("Perfil eliminado");
+      toast.success("Perfil eliminado");
     } catch (err) {
       showError("No se pudo eliminar el perfil", getErrorMessage(err));
     }

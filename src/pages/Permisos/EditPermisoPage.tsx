@@ -43,7 +43,7 @@ export default function EditPermisoPage() {
         links={[{ label: "Inicio", path: "/" }, { label: "Permisos", path: "/permisos" }, { label: "Editar" }]}
       />
 
-      <div className="max-w-2xl rounded-xl border border-gray-200 bg-white p-6 dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div className="max-w-2xl rounded-2xl border border-border bg-surface p-6 shadow-theme-xs">
         <PageState loading={loading} error={error} onRetry={load} loadingText="Cargando permiso...">
           {permiso && (
             <PermisoForm

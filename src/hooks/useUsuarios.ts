@@ -11,7 +11,8 @@ import {
 } from "../application/usuario";
 import type { Usuario, UsuarioCreateDto, UsuarioUpdateDto } from "../types/usuario";
 import { getErrorMessage } from "../utils/getErrorMessage";
-import { confirmAction, showError, showToast } from "../utils/alerts";
+import { confirmDelete, showError } from "../utils/alerts";
+import { toast } from "../utils/toast";
 import { formatFullName } from "../utils/formatters";
 
 export const useUsuarios = () => {
@@ -33,7 +34,7 @@ export const useUsuarios = () => {
   const createUsuario = async (data: UsuarioCreateDto): Promise<boolean> => {
     try {
       dispatch(usuarioActions.onUpsert(await new CreateUsuarioUseCase().execute(data)));
-      showToast("Usuario creado");
+      toast.success("Usuario creado");
       return true;
     } catch (err) {
       showError("No se pudo crear el usuario", getErrorMessage(err));
@@ -44,7 +45,7 @@ export const useUsuarios = () => {
   const updateUsuario = async (id: number, data: UsuarioUpdateDto): Promise<boolean> => {
     try {
       dispatch(usuarioActions.onUpsert(await new UpdateUsuarioUseCase().execute(id, data)));
-      showToast("Usuario actualizado");
+      toast.success("Usuario actualizado");
       return true;
     } catch (err) {
       showError("No se pudo actualizar el usuario", getErrorMessage(err));
@@ -53,7 +54,7 @@ export const useUsuarios = () => {
   };
 
   const removeUsuario = async (usuario: Usuario): Promise<void> => {
-    const ok = await confirmAction(
+    const ok = await confirmDelete(
       "¿Eliminar usuario?",
       `Se eliminará a ${formatFullName(usuario)} (${usuario.usuario}).`
     );
@@ -61,7 +62,7 @@ export const useUsuarios = () => {
     try {
       await new DeleteUsuarioUseCase().execute(usuario.id);
       dispatch(usuarioActions.onRemove(usuario.id));
-      showToast("Usuario eliminado");
+      toast.success("Usuario eliminado");
     } catch (err) {
       showError("No se pudo eliminar el usuario", getErrorMessage(err));
     }

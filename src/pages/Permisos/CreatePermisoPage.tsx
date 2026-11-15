@@ -18,7 +18,7 @@ export default function CreatePermisoPage() {
         links={[{ label: "Inicio", path: "/" }, { label: "Permisos", path: "/permisos" }, { label: "Nuevo" }]}
       />
 
-      <div className="max-w-2xl rounded-xl border border-gray-200 bg-white p-6 dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div className="max-w-2xl rounded-2xl border border-border bg-surface p-6 shadow-theme-xs">
         <PermisoForm
           initialValues={permisoInitialValues}
           submitText="Crear permiso"

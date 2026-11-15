@@ -1,10 +1,9 @@
 import { Formik } from "formik";
-import { Link } from "react-router-dom";
 
 import Form from "../../../components/form/Form";
-import Label from "../../../components/form/Label";
-import { FormikInput } from "../../../components/form/input/FormikInput";
-import Button from "../../../components/ui/button/Button";
+import FormikField from "../../../components/form/FormikField";
+import FormikFocusError from "../../../components/form/FormikFocusError";
+import FormActions from "../../../components/common/FormActions";
 import type { PermisoFormValues } from "../../../types/permiso";
 import { permisoValidationSchema } from "../utils/permisoFormConfig";
 
@@ -28,29 +27,17 @@ export default function PermisoForm({ initialValues, submitText, onSubmit }: Per
     >
       {({ handleSubmit, isSubmitting }) => (
         <Form onSubmit={() => handleSubmit()} className="space-y-5">
-          <div>
-            <Label htmlFor="nombre">
-              Nombre <span className="text-error-500">*</span>
-            </Label>
-            <FormikInput id="nombre" name="nombre" placeholder="Ej. almacenes" hint="Nombre del módulo, en minúsculas." />
-          </div>
+          <FormikFocusError />
+          <FormikField
+            name="nombre"
+            label="Nombre"
+            required
+            placeholder="Ej. almacenes"
+            hint="Nombre del módulo, en minúsculas."
+          />
+          <FormikField name="descripcion" label="Descripción" placeholder="Para qué sirve este permiso" />
 
-          <div>
-            <Label htmlFor="descripcion">Descripción</Label>
-            <FormikInput id="descripcion" name="descripcion" placeholder="Para qué sirve este permiso" />
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <Link
-              to="/permisos"
-              className="px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-            >
-              Cancelar
-            </Link>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Guardando..." : submitText}
-            </Button>
-          </div>
+          <FormActions cancelTo="/permisos" isLoading={isSubmitting} submitText={submitText} />
         </Form>
       )}
     </Formik>

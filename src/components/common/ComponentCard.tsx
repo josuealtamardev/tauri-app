@@ -13,23 +13,17 @@ const ComponentCard: React.FC<ComponentCardProps> = ({
 }) => {
   return (
     <div
-      className={`rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] ${className}`}
+      className={`overflow-hidden rounded-2xl border border-border bg-surface shadow-theme-xs ${className}`}
     >
       {/* Card Header */}
-      <div className="px-6 py-5">
-        <h3 className="text-base font-medium text-gray-800 dark:text-white/90">
-          {title}
-        </h3>
-        {desc && (
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {desc}
-          </p>
-        )}
+      <div className="border-b border-border px-6 py-4">
+        <h3 className="font-heading text-base font-semibold text-foreground">{title}</h3>
+        {desc && <p className="mt-0.5 text-control text-muted-foreground">{desc}</p>}
       </div>
 
       {/* Card Body */}
-      <div className="p-4 border-t border-gray-100 dark:border-gray-800 sm:p-6">
-        <div className="space-y-6">{children}</div>
+      <div className="p-6">
+        <div className="space-y-5">{children}</div>
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ describe("SignInForm", () => {
   it("muestra los campos y el botón deshabilitado mientras estén vacíos", () => {
     renderWithProviders(<SignInForm />);
 
-    expect(screen.getByRole("heading", { name: "Iniciar Sesión" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bienvenido de nuevo" })).toBeInTheDocument();
     expect(usuario()).toHaveFocus();
     expect(usuario()).toHaveAttribute("autocomplete", "username");
     expect(clave()).toHaveAttribute("type", "password");

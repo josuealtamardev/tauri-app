@@ -180,7 +180,7 @@ describe("CreateUsuarioPage", () => {
     await user.click(screen.getByRole("button", { name: "Crear usuario" }));
 
     await waitFor(() =>
-      expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ text: "El nombre de usuario ya está registrado" }))
+      expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ html: "El nombre de usuario ya está registrado" }))
     );
     expect(screen.queryByText("Listado de usuarios")).not.toBeInTheDocument();
   });

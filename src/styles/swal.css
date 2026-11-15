@@ -1,0 +1,371 @@
+/* ==========================================================================
+   ALERTAS Y AVISOS (SweetAlert2)
+   --------------------------------------------------------------------------
+   Diseño propio, distinto al de SweetAlert2 por defecto:
+     - Diálogos (`.app-swal*`): horizontales, con franja de color a la izquierda según el
+       tono, icono en un cuadro redondeado de color sólido, texto a la izquierda y botones a
+       la derecha. Entran deslizándose; los errores además "tiemblan" un poco.
+     - Avisos (`.app-toast*`): misma franja e icono, con barra de progreso.
+   Los colores salen de los tokens de theme.css, así que siguen el tema (claro/oscuro) y la
+   escala (--ui-scale). La lógica vive en src/utils/alerts.ts y src/utils/toast.ts.
+
+   Nota: este archivo NO va dentro de `@layer`: SweetAlert2 inyecta su CSS sin capas, y las
+   reglas sin capa del proyecto deben ganarle.
+   ========================================================================== */
+
+/* ---------- Color de cada tono (lo usan franja, icono y avisos) ---------- */
+.app-swal--success,
+.app-toast--success {
+  --tone: var(--color-success-500);
+}
+.app-swal--error,
+.app-swal--danger,
+.app-toast--error {
+  --tone: var(--color-error-500);
+}
+.app-swal--warning,
+.app-toast--warning {
+  --tone: var(--color-warning-500);
+}
+.app-swal--info,
+.app-swal--primary,
+.app-toast--info {
+  --tone: var(--color-brand-500);
+}
+
+/* ---------- Fondo ---------- */
+.swal2-container.app-swal-container {
+  padding: 1rem;
+  background: color-mix(in srgb, var(--color-gray-900) 55%, transparent) !important;
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- Entrada y salida ---------- */
+@keyframes app-swal-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes app-swal-in-error {
+  0% {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.97);
+  }
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    transform: translateX(-0.4rem);
+  }
+  75% {
+    transform: translateX(0.35rem);
+  }
+  88% {
+    transform: translateX(-0.2rem);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes app-swal-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+}
+.swal2-popup.app-swal-in--base {
+  animation: app-swal-in 0.24s ease-out;
+}
+.swal2-popup.app-swal-in--error {
+  animation: app-swal-in-error 0.55s ease-out;
+}
+.swal2-popup.app-swal-out {
+  animation: app-swal-out 0.16s ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swal2-popup.app-swal-in--base,
+  .swal2-popup.app-swal-in--error,
+  .swal2-popup.app-swal-out {
+    animation-duration: 0.01ms;
+  }
+}
+
+/* ---------- Diálogo: tarjeta horizontal con franja de color ---------- */
+.swal2-popup.app-swal {
+  width: min(30rem, 100%);
+  padding: 1.25rem 1.25rem 1.1rem 1.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+  justify-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  /* franja de color + leve resplandor del tono en la esquina */
+  background:
+    linear-gradient(90deg, var(--tone) 0, var(--tone) 0.375rem, transparent 0.375rem),
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--tone) 9%, transparent), transparent 55%),
+    var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-theme-xl);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  text-align: left;
+}
+
+/* Icono: cuadro redondeado de color sólido con glifo blanco */
+.swal2-popup.app-swal > .swal2-icon.app-swal-icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0.125rem 0 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--tone);
+  color: #fff;
+  box-shadow: 0 0.5rem 1rem -0.35rem color-mix(in srgb, var(--tone) 65%, transparent);
+}
+.app-swal .swal2-icon.app-swal-icon .swal2-icon-content {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.app-swal .swal2-icon.app-swal-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.swal2-popup.app-swal > .app-swal-title {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  padding: 0.125rem 0 0;
+  justify-content: flex-start;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--foreground);
+}
+
+.swal2-popup.app-swal > .app-swal-text {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  justify-content: flex-start;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--muted-foreground);
+}
+
+/* Pista breve bajo el mensaje (p. ej. en el login) */
+.app-swal .app-swal-hint {
+  margin: 0.625rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+
+/* Lista de errores de validación */
+.app-swal .app-swal-list {
+  margin: 0;
+  padding: 0 0 0 1.1rem;
+  list-style: disc;
+  text-align: left;
+  color: var(--foreground);
+}
+.app-swal .app-swal-list li + li {
+  margin-top: 0.25rem;
+}
+.app-swal .app-swal-list li::marker {
+  color: var(--tone);
+}
+
+/* ---------- Botones: a la derecha, tamaño compacto ---------- */
+.swal2-popup.app-swal > .app-swal-actions {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  width: 100%;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.app-swal-btn {
+  flex: 0 0 auto;
+  height: var(--spacing-control);
+  margin: 0;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font-family: var(--font-body);
+  font-size: var(--text-control);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s, color 0.15s;
+}
+.app-swal-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-500) 30%, transparent);
+}
+
+.app-swal-btn--primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-theme-xs);
+}
+.app-swal-btn--primary:hover {
+  background: var(--primary-hover);
+}
+
+.app-swal-btn--danger {
+  background: var(--color-error-600);
+  color: #fff;
+  box-shadow: var(--shadow-theme-xs);
+}
+.app-swal-btn--danger:hover {
+  background: var(--color-error-700);
+}
+.app-swal-btn--danger:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error-500) 30%, transparent);
+}
+
+.app-swal-btn--warning {
+  background: var(--color-warning-500);
+  color: #fff;
+  box-shadow: var(--shadow-theme-xs);
+}
+.app-swal-btn--warning:hover {
+  background: var(--color-warning-600);
+}
+
+/* Cancelar: sin caja, solo texto (más discreto que el botón principal) */
+.app-swal-btn--outline {
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.app-swal-btn--outline:hover {
+  background: var(--color-gray-100);
+  color: var(--foreground);
+}
+:root.dark .app-swal-btn--outline:hover {
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+}
+
+/* Móvil: botones a todo el ancho */
+@media (max-width: 480px) {
+  .swal2-popup.app-swal > .app-swal-actions {
+    flex-direction: column-reverse;
+  }
+  .app-swal-btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   AVISOS EN LA ESQUINA (toasts)
+   ========================================================================== */
+.swal2-container.app-toast-container {
+  padding: 0.75rem;
+}
+
+.swal2-popup.app-toast {
+  width: min(24rem, calc(100vw - 1.5rem));
+  padding: 0.75rem 2.25rem 0.75rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(90deg, var(--tone) 0, var(--tone) 0.3125rem, transparent 0.3125rem),
+    var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-theme-lg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+.swal2-popup.app-toast > .swal2-icon.app-toast-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  min-width: 2.25rem;
+  margin: 0 0.75rem 0 0.125rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--tone);
+  color: #fff;
+}
+.app-toast .swal2-icon.app-toast-icon .swal2-icon-content {
+  font-size: 1rem;
+  line-height: 1;
+}
+.app-toast .swal2-icon.app-toast-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.app-toast .app-toast-title {
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--foreground);
+}
+.app-toast .app-toast-text {
+  margin: 0.125rem 0 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--muted-foreground);
+}
+
+/* Botón de cerrar */
+.app-toast .swal2-close.app-toast-close {
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.375rem;
+  font-size: 1.25rem;
+  color: var(--muted-foreground);
+}
+.app-toast .swal2-close.app-toast-close:hover {
+  background: var(--color-gray-100);
+  color: var(--foreground);
+}
+:root.dark .app-toast .swal2-close.app-toast-close:hover {
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+}
+
+/* Barra de progreso del tiempo, con el color del tono */
+.app-toast .swal2-timer-progress-bar-container {
+  height: 3px;
+  background: transparent;
+}
+.app-toast .swal2-timer-progress-bar {
+  height: 3px;
+  background: var(--tone);
+}

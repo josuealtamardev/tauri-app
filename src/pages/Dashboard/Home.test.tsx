@@ -1,10 +1,31 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen } from "@testing-library/react";
 
 import Home from "./Home";
+import { axiosClient } from "../../infrastructure/api/AxiosClient";
 import { gerenteUser, loggedInState, renderWithProviders } from "../../test/utils";
 
-describe("Home (bienvenida)", () => {
+vi.mock("../../infrastructure/api/AxiosClient", () => ({
+  axiosClient: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+}));
+vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
+
+describe("Home (dashboard)", () => {
+  beforeEach(() => {
+    vi.mocked(axiosClient.get).mockImplementation(async (url: string) => ({
+      data: url === "/usuarios" ? [{ id: 1, is_activo: true }, { id: 2, is_activo: false }] : [{ id: 1 }],
+    }));
+  });
+
+  it("muestra los totales de los módulos que el usuario puede ver", async () => {
+    renderWithProviders(<Home />, { preloadedState: loggedInState() });
+
+    expect(await screen.findByText("Usuarios activos")).toBeInTheDocument();
+    expect(await screen.findByText("2")).toBeInTheDocument();
+    expect(screen.getByText("Perfiles")).toBeInTheDocument();
+    expect(screen.getByText("Permisos")).toBeInTheDocument();
+  });
+
   it("saluda al usuario por su nombre completo y muestra su perfil", () => {
     renderWithProviders(<Home />, { preloadedState: loggedInState() });
 

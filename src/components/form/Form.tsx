@@ -9,7 +9,6 @@ interface FormProps {
 const Form: FC<FormProps> = ({ onSubmit, children, className }) => {
   return (
     <form
-      // La validación la hace Yup (mensajes en español junto a cada campo), no el navegador.
       noValidate
       onSubmit={(event) => {
         event.preventDefault(); // Prevent default form submission

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Formik } from "formik";
-import { Link } from "react-router-dom";
 
 import Form from "../../../components/form/Form";
-import Label from "../../../components/form/Label";
-import { FormikInput } from "../../../components/form/input/FormikInput";
-import Button from "../../../components/ui/button/Button";
+import FormikField from "../../../components/form/FormikField";
+import FormikFocusError from "../../../components/form/FormikFocusError";
+import FormSection from "../../../components/form/FormSection";
+import FormActions from "../../../components/common/FormActions";
 import { usePermisos } from "../../../hooks/usePermisos";
 import type { PerfilFormValues, PerfilPermiso } from "../../../types/perfil";
 import { perfilValidationSchema } from "../utils/perfilFormConfig";
@@ -44,18 +44,11 @@ export default function PerfilForm({ initialValues, initialPermisos = [], isAdmi
     >
       {({ handleSubmit, isSubmitting }) => (
         <Form onSubmit={() => handleSubmit()} className="space-y-6">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="nombre">
-                Nombre <span className="text-error-500">*</span>
-              </Label>
-              <FormikInput id="nombre" name="nombre" placeholder="Ej. gerente" />
-            </div>
-            <div>
-              <Label htmlFor="descripcion">Descripción</Label>
-              <FormikInput id="descripcion" name="descripcion" placeholder="Para qué sirve este perfil" />
-            </div>
-          </div>
+          <FormikFocusError />
+          <FormSection title="Datos del perfil" columns={2}>
+            <FormikField name="nombre" label="Nombre" required placeholder="Ej. gerente" />
+            <FormikField name="descripcion" label="Descripción" placeholder="Para qué sirve este perfil" />
+          </FormSection>
 
           {isAdmin ? (
             <section aria-labelledby="titulo-permisos">
@@ -80,17 +73,7 @@ export default function PerfilForm({ initialValues, initialPermisos = [], isAdmi
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <Link
-              to="/perfiles"
-              className="px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-            >
-              Cancelar
-            </Link>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Guardando..." : submitText}
-            </Button>
-          </div>
+          <FormActions cancelTo="/perfiles" isLoading={isSubmitting} submitText={submitText} />
         </Form>
       )}
     </Formik>

@@ -1,29 +1,39 @@
 import React from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { getFieldClasses, hintClasses } from "../fieldStyles";
 
 interface TextareaProps {
-  id?: string;        // <--- Agregamos ID
-  name?: string;      // <--- Agregamos N
-  placeholder?: string; // Placeholder text
-  rows?: number; // Number of rows
-  value?: string; // Current value
-  onChange?: (value: string) => void; // Change handler
-  className?: string; // Additional CSS classes
-  disabled?: boolean; // Disabled state
-  error?: boolean; // Error state
-  hint?: string; // Hint text to display
+  id?: string;
+  name?: string;
+  placeholder?: string;
+  rows?: number;
+  value?: string;
+  onChange?: (value: string) => void;
+  onBlur?: (e: React.FocusEvent<HTMLTextAreaElement>) => void;
+  className?: string;
+  disabled?: boolean;
+  error?: boolean;
+  hint?: string;
+  /** Límite de caracteres; con `showCount` se muestra el contador. */
+  maxLength?: number;
+  showCount?: boolean;
 }
 
 const TextArea: React.FC<TextareaProps> = ({
-  id,              
-  name,               
-  placeholder = "Enter your message", // Default placeholder
-  rows = 3, // Default number of rows
-  value = "", // Default value
-  onChange, // Callback for changes
-  className = "", // Additional custom styles
-  disabled = false, // Disabled state
-  error = false, // Error state
-  hint = "", // Default hint text
+  id,
+  name,
+  placeholder = "",
+  rows = 3,
+  value = "",
+  onChange,
+  onBlur,
+  className = "",
+  disabled = false,
+  error = false,
+  hint = "",
+  maxLength,
+  showCount = false,
 }) => {
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     if (onChange) {
@@ -31,36 +41,44 @@ const TextArea: React.FC<TextareaProps> = ({
     }
   };
 
-  let textareaClasses = `w-full rounded-lg border px-4 py-2.5 text-sm shadow-theme-xs focus:outline-hidden ${className} `;
-
-  if (disabled) {
-    textareaClasses += ` bg-gray-100 opacity-50 text-gray-500 border-gray-300 cursor-not-allowed opacity40 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700`;
-  } else if (error) {
-    textareaClasses += ` bg-transparent  border-gray-300 focus:border-error-300 focus:ring-3 focus:ring-error-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-error-800`;
-  } else {
-    textareaClasses += ` bg-transparent text-gray-900 dark:text-gray-300 text-gray-900 border-gray-300 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800`;
-  }
+  const nearLimit = maxLength !== undefined && value.length >= maxLength * 0.9;
 
   return (
-    <div className="relative">
+    <div>
       <textarea
-        id={id}          
-        name={name}
+        id={id}
+        name={name ?? id}
         placeholder={placeholder}
         rows={rows}
         value={value}
         onChange={handleChange}
+        onBlur={onBlur}
         disabled={disabled}
-        className={textareaClasses}
+        maxLength={maxLength}
+        aria-invalid={error || undefined}
+        className={`min-h-20 resize-y px-3 py-2 ${getFieldClasses({ error, disabled })} ${className}`}
       />
-      {hint && (
-        <p
-          className={`mt-2 text-sm ${
-            error ? "text-error-500" : "text-gray-500 dark:text-gray-400"
-          }`}
-        >
-          {hint}
-        </p>
+
+      {(hint || (showCount && maxLength !== undefined)) && (
+        <div className="flex items-start justify-between gap-3">
+          {hint ? (
+            <p className={hintClasses(error ? "error" : "muted")}>
+              {error && <FontAwesomeIcon icon={faCircleExclamation} className="mt-0.5 size-3 shrink-0" />}
+              {hint}
+            </p>
+          ) : (
+            <span />
+          )}
+          {showCount && maxLength !== undefined && (
+            <span
+              className={`mt-1.5 shrink-0 text-theme-xs tabular-nums ${
+                nearLimit ? "text-warning-600 dark:text-warning-400" : "text-muted-foreground"
+              }`}
+            >
+              {value.length}/{maxLength}
+            </span>
+          )}
+        </div>
       )}
     </div>
   );

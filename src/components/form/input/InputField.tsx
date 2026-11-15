@@ -1,5 +1,8 @@
 import type React from "react";
-import type { FC } from "react";
+import type { FocusEvent, FC, ReactNode } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCircleCheck, faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { getFieldClasses, hintClasses } from "../fieldStyles";
 
 interface InputProps {
   type?: "text" | "number" | "email" | "password" | "date" | "time" | string;
@@ -8,17 +11,23 @@ interface InputProps {
   placeholder?: string;
   value?: string | number;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: FocusEvent<HTMLInputElement>) => void;
   className?: string;
   min?: string;
   max?: string;
   step?: number;
   disabled?: boolean;
+  readOnly?: boolean;
   success?: boolean;
   error?: boolean;
   hint?: string;
   autoComplete?: string;
   autoFocus?: boolean;
-  onKeyUp?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  maxLength?: number;
+  /** Icono (o cualquier nodo) dentro del campo, a la izquierda. */
+  startIcon?: ReactNode;
+  /** Elemento dentro del campo, a la derecha (p. ej. el botón de ver contraseña). */
+  endAdornment?: ReactNode;
 }
 
 const Input: FC<InputProps> = ({
@@ -28,60 +37,72 @@ const Input: FC<InputProps> = ({
   placeholder,
   value,
   onChange,
+  onBlur,
   className = "",
   min,
   max,
   step,
   disabled = false,
+  readOnly = false,
   success = false,
   error = false,
   hint,
   autoComplete,
   autoFocus,
-  onKeyUp,
+  maxLength,
+  startIcon,
+  endAdornment,
 }) => {
-  let inputClasses = ` h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3  dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${className}`;
-
-  if (disabled) {
-    inputClasses += ` text-gray-500 border-gray-300 opacity-40 bg-gray-100 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 opacity-40`;
-  } else if (error) {
-    inputClasses += `  border-error-500 focus:border-error-300 focus:ring-error-500/20 dark:text-error-400 dark:border-error-500 dark:focus:border-error-800`;
-  } else if (success) {
-    inputClasses += `  border-success-500 focus:border-success-300 focus:ring-success-500/20 dark:text-success-400 dark:border-success-500 dark:focus:border-success-800`;
-  } else {
-    inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700 dark:text-white/90  dark:focus:border-brand-800`;
-  }
+  const padding = `${startIcon ? "pl-9" : "pl-3"} ${endAdornment ? "pr-10" : "pr-3"}`;
 
   return (
-    <div className="relative">
-      <input
-        type={type}
-        id={id}
-        name={name}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        min={min}
-        max={max}
-        step={step}
-        disabled={disabled}
-        autoComplete={autoComplete}
-        autoFocus={autoFocus}
-        onKeyUp={onKeyUp}
-        aria-invalid={error || undefined}
-        className={inputClasses}
-      />
+    <div>
+      <div className="relative">
+        {startIcon && (
+          <span className="pointer-events-none absolute left-3 top-1/2 z-1 flex -translate-y-1/2 items-center text-gray-400">
+            {startIcon}
+          </span>
+        )}
+
+        <input
+          type={type}
+          id={id}
+          name={name}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          min={min}
+          max={max}
+          step={step}
+          disabled={disabled}
+          readOnly={readOnly}
+          autoComplete={autoComplete}
+          autoFocus={autoFocus}
+          maxLength={maxLength}
+          aria-invalid={error || undefined}
+          className={`h-control appearance-none py-1.5 ${padding} ${getFieldClasses({
+            error,
+            success,
+            disabled,
+          })} ${className}`}
+        />
+
+        {endAdornment && (
+          <span className="absolute right-2 top-1/2 z-1 flex -translate-y-1/2 items-center">
+            {endAdornment}
+          </span>
+        )}
+      </div>
 
       {hint && (
-        <p
-          className={`mt-1.5 text-xs ${
-            error
-              ? "text-error-500"
-              : success
-              ? "text-success-500"
-              : "text-gray-500"
-          }`}
-        >
+        <p className={hintClasses(error ? "error" : success ? "success" : "muted")}>
+          {(error || success) && (
+            <FontAwesomeIcon
+              icon={error ? faCircleExclamation : faCircleCheck}
+              className="mt-0.5 size-3 shrink-0"
+            />
+          )}
           {hint}
         </p>
       )}

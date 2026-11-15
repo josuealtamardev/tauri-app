@@ -111,7 +111,7 @@ describe("PermisosPage (listado)", () => {
     await user.click(screen.getByRole("button", { name: "Eliminar administrador" }));
 
     await waitFor(() =>
-      expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ text: "El permiso 'administrador' no puede eliminarse" }))
+      expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ html: expect.stringContaining("no puede eliminarse") }))
     );
     expect(screen.getByText("administrador")).toBeInTheDocument();
   });
@@ -164,7 +164,7 @@ describe("CreatePermisoPage", () => {
     await user.click(screen.getByRole("button", { name: "Crear permiso" }));
 
     await waitFor(() =>
-      expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ text: "El nombre de este permiso ya se encuentra registrado" }))
+      expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ html: "El nombre de este permiso ya se encuentra registrado" }))
     );
     expect(screen.queryByText("Listado de permisos")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Crear permiso" })).toBeEnabled();

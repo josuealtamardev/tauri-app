@@ -106,7 +106,7 @@ describe("App: rutas de los módulos protegidas por permisos", () => {
       </ThemeProvider>
     );
 
-    expect(await screen.findByRole("heading", { name: "Iniciar Sesión" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Bienvenido de nuevo" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/signin");
   });
 

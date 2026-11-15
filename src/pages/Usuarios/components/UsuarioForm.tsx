@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { Formik } from "formik";
-import { Link } from "react-router-dom";
 
 import PageState from "../../../components/common/PageState";
 import Form from "../../../components/form/Form";
-import Label from "../../../components/form/Label";
+import FormikField from "../../../components/form/FormikField";
+import FormikFocusError from "../../../components/form/FormikFocusError";
+import FormSection from "../../../components/form/FormSection";
+import FormActions from "../../../components/common/FormActions";
 import Checkbox from "../../../components/form/input/Checkbox";
-import { FormikInput } from "../../../components/form/input/FormikInput";
-import Button from "../../../components/ui/button/Button";
 import { usePerfiles } from "../../../hooks/usePerfiles";
 import type { UsuarioFormValues } from "../../../types/usuario";
 import { getUsuarioValidationSchema } from "../utils/usuarioFormConfig";
@@ -41,48 +41,25 @@ export default function UsuarioForm({ initialValues, isEdit, isAdmin, submitText
     >
       {({ handleSubmit, isSubmitting, values, setFieldValue }) => (
         <Form onSubmit={() => handleSubmit()} className="space-y-6">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="usuario">
-                Usuario <span className="text-error-500">*</span>
-              </Label>
-              <FormikInput id="usuario" name="usuario" autoComplete="off" placeholder="Nombre de usuario para iniciar sesión" />
-            </div>
-            <div>
-              <Label htmlFor="email">
-                Correo electrónico <span className="text-error-500">*</span>
-              </Label>
-              <FormikInput id="email" name="email" type="email" autoComplete="off" placeholder="correo@ejemplo.com" />
-            </div>
-            <div>
-              <Label htmlFor="name">
-                Nombre(s) <span className="text-error-500">*</span>
-              </Label>
-              <FormikInput id="name" name="name" placeholder="Nombre(s)" />
-            </div>
-            <div>
-              <Label htmlFor="apellido_paterno">
-                Apellido paterno <span className="text-error-500">*</span>
-              </Label>
-              <FormikInput id="apellido_paterno" name="apellido_paterno" placeholder="Apellido paterno" />
-            </div>
-            <div>
-              <Label htmlFor="apellido_materno">Apellido materno</Label>
-              <FormikInput id="apellido_materno" name="apellido_materno" placeholder="Apellido materno" />
-            </div>
-            <div>
-              <Label htmlFor="password">
-                Contraseña {!isEdit && <span className="text-error-500">*</span>}
-              </Label>
-              <FormikInput
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder={isEdit ? "Déjala en blanco para no cambiarla" : "Mínimo 6 caracteres"}
-              />
-            </div>
-          </div>
+          <FormikFocusError />
+          <FormSection title="Datos de acceso" columns={2}>
+            <FormikField name="usuario" label="Usuario" required autoComplete="off" placeholder="Nombre de usuario para iniciar sesión" />
+            <FormikField name="email" label="Correo electrónico" required type="email" autoComplete="off" placeholder="correo@ejemplo.com" />
+            <FormikField
+              name="password"
+              label="Contraseña"
+              required={!isEdit}
+              password
+              autoComplete="new-password"
+              placeholder={isEdit ? "Déjala en blanco para no cambiarla" : "Mínimo 6 caracteres"}
+            />
+          </FormSection>
+
+          <FormSection title="Datos personales" columns={2}>
+            <FormikField name="name" label="Nombre(s)" required placeholder="Nombre(s)" />
+            <FormikField name="apellido_paterno" label="Apellido paterno" required placeholder="Apellido paterno" />
+            <FormikField name="apellido_materno" label="Apellido materno" placeholder="Apellido materno" />
+          </FormSection>
 
           <Checkbox
             id="is_activo"
@@ -93,7 +70,7 @@ export default function UsuarioForm({ initialValues, isEdit, isAdmin, submitText
 
           {isAdmin ? (
             <fieldset>
-              <legend className="mb-1 text-base font-semibold text-gray-800 dark:text-white/90">Perfiles</legend>
+              <legend className="mb-1 text-base font-semibold text-foreground">Perfiles</legend>
               <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
                 Los permisos del usuario son la suma de los permisos de sus perfiles.
               </p>
@@ -124,17 +101,7 @@ export default function UsuarioForm({ initialValues, isEdit, isAdmin, submitText
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <Link
-              to="/usuarios"
-              className="px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-            >
-              Cancelar
-            </Link>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Guardando..." : submitText}
-            </Button>
-          </div>
+          <FormActions cancelTo="/usuarios" isLoading={isSubmitting} submitText={submitText} />
         </Form>
       )}
     </Formik>

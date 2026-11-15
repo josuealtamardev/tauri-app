@@ -39,7 +39,7 @@ describe("App (flujo de inicio de sesión)", () => {
   it("sin sesión redirige al formulario de inicio de sesión", async () => {
     renderApp();
 
-    expect(await screen.findByRole("heading", { name: "Iniciar Sesión" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Bienvenido de nuevo" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/signin");
     expect(renewTokenRequest).not.toHaveBeenCalled();
   });
@@ -69,7 +69,7 @@ describe("App (flujo de inicio de sesión)", () => {
     await user.click(screen.getByRole("button", { name: "Iniciar Sesión" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Credenciales incorrectas");
-    expect(screen.getByRole("heading", { name: "Iniciar Sesión" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Bienvenido de nuevo" })).toBeInTheDocument();
     expect(localStorage.getItem("access_token")).toBeNull();
   });
 
@@ -87,7 +87,7 @@ describe("App (flujo de inicio de sesión)", () => {
     vi.mocked(renewTokenRequest).mockRejectedValue(new Error("Sesión expirada"));
     renderApp();
 
-    expect(await screen.findByRole("heading", { name: "Iniciar Sesión" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Bienvenido de nuevo" })).toBeInTheDocument();
     expect(localStorage.getItem("access_token")).toBeNull();
   });
 });

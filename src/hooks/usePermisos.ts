@@ -11,7 +11,8 @@ import {
 } from "../application/permiso";
 import type { Permiso, PermisoFormValues } from "../types/permiso";
 import { getErrorMessage } from "../utils/getErrorMessage";
-import { confirmAction, showError, showToast } from "../utils/alerts";
+import { confirmDelete, showError } from "../utils/alerts";
+import { toast } from "../utils/toast";
 
 export const usePermisos = () => {
   const dispatch = useDispatch();
@@ -32,7 +33,7 @@ export const usePermisos = () => {
   const createPermiso = async (values: PermisoFormValues): Promise<boolean> => {
     try {
       dispatch(permisoActions.onUpsert(await new CreatePermisoUseCase().execute(values)));
-      showToast("Permiso creado");
+      toast.success("Permiso creado");
       return true;
     } catch (err) {
       showError("No se pudo crear el permiso", getErrorMessage(err));
@@ -43,7 +44,7 @@ export const usePermisos = () => {
   const updatePermiso = async (id: number, values: PermisoFormValues): Promise<boolean> => {
     try {
       dispatch(permisoActions.onUpsert(await new UpdatePermisoUseCase().execute(id, values)));
-      showToast("Permiso actualizado");
+      toast.success("Permiso actualizado");
       return true;
     } catch (err) {
       showError("No se pudo actualizar el permiso", getErrorMessage(err));
@@ -52,7 +53,7 @@ export const usePermisos = () => {
   };
 
   const removePermiso = async (permiso: Permiso): Promise<void> => {
-    const ok = await confirmAction(
+    const ok = await confirmDelete(
       "¿Eliminar permiso?",
       `Se eliminará «${permiso.nombre}» de todos los perfiles que lo tengan.`
     );
@@ -60,7 +61,7 @@ export const usePermisos = () => {
     try {
       await new DeletePermisoUseCase().execute(permiso.id);
       dispatch(permisoActions.onRemove(permiso.id));
-      showToast("Permiso eliminado");
+      toast.success("Permiso eliminado");
     } catch (err) {
       showError("No se pudo eliminar el permiso", getErrorMessage(err));
     }

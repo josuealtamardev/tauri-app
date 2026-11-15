@@ -20,7 +20,7 @@ export default function CreatePerfilPage() {
         links={[{ label: "Inicio", path: "/" }, { label: "Perfiles", path: "/perfiles" }, { label: "Nuevo" }]}
       />
 
-      <div className="max-w-4xl rounded-xl border border-gray-200 bg-white p-6 dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div className="max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-theme-xs">
         <PerfilForm
           initialValues={perfilInitialValues}
           isAdmin={isAdmin}
