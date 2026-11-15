@@ -11,15 +11,17 @@ interface Options {
 
 export const getPerfilColumns = ({ canUpdate, canDelete, onDelete }: Options): Column<Perfil>[] => {
   const columns: Column<Perfil>[] = [
-    { header: "ID", key: "id" },
+    { header: "ID", key: "id", sortKey: "id" },
     {
       header: "Nombre",
+      sortKey: "nombre",
       key: "nombre",
       render: (perfil) => <span className="font-medium text-gray-800 dark:text-white/90">{perfil.nombre}</span>,
     },
-    { header: "Descripción", key: "descripcion", render: (perfil) => perfil.descripcion || "—" },
+    { header: "Descripción", key: "descripcion", sortKey: "descripcion", render: (perfil) => perfil.descripcion || "—" },
     {
       header: "Módulos con acceso",
+      sortKey: "modulos",
       key: "permisos",
       render: (perfil) => (
         <Badge size="sm" color={perfil.permisos?.length ? "primary" : "light"}>

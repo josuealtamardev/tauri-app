@@ -212,3 +212,25 @@ describe("EditPermisoPage", () => {
     expect(screen.queryByRole("button", { name: "Guardar cambios" })).not.toBeInTheDocument();
   });
 });
+
+describe("PermisosPage (búsqueda)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    http.get.mockResolvedValue({ data: permisos });
+  });
+
+  it("filtra el listado al escribir en el buscador", async () => {
+    vi.mocked(Swal.fire).mockResolvedValue({ isConfirmed: true } as never);
+    const user = userEvent.setup();
+    renderWithProviders(<PermisosPage />, { preloadedState: loggedInState() });
+    await screen.findByText("almacenes");
+
+    await user.type(screen.getByPlaceholderText(/buscar/i), "almac");
+    expect(screen.getByText("almacenes")).toBeInTheDocument();
+    expect(screen.queryByText("administrador")).not.toBeInTheDocument();
+
+    await user.clear(screen.getByPlaceholderText(/buscar/i));
+    await user.type(screen.getByPlaceholderText(/buscar/i), "zzz");
+    expect(await screen.findByText("Sin resultados")).toBeInTheDocument();
+  });
+});

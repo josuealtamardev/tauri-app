@@ -10,13 +10,14 @@ interface Options {
 
 export const getPermisoColumns = ({ canUpdate, canDelete, onDelete }: Options): Column<Permiso>[] => {
   const columns: Column<Permiso>[] = [
-    { header: "ID", key: "id" },
+    { header: "ID", key: "id", sortKey: "id" },
     {
       header: "Nombre",
+      sortKey: "nombre",
       key: "nombre",
       render: (permiso) => <span className="font-medium text-gray-800 dark:text-white/90">{permiso.nombre}</span>,
     },
-    { header: "Descripción", key: "descripcion", render: (permiso) => permiso.descripcion || "—" },
+    { header: "Descripción", key: "descripcion", sortKey: "descripcion", render: (permiso) => permiso.descripcion || "—" },
   ];
 
   if (canUpdate || canDelete) {

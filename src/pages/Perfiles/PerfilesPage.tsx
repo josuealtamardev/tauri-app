@@ -6,12 +6,22 @@ import PageState from "../../components/common/PageState";
 import ReusableTable from "../../components/tables/ReusableTable";
 import { usePerfiles } from "../../hooks/usePerfiles";
 import { usePermissions } from "../../hooks/usePermissions";
+import { useClientTable } from "../../hooks/useClientTable";
+import type { Perfil } from "../../types/perfil";
 import { MODULOS } from "../../utils/permissions";
 import { getPerfilColumns } from "./utils/perfilTableColumns";
+
+const searchText = (p: Perfil) => `${p.nombre} ${p.descripcion ?? ""}`;
+
+const sortValue = (p: Perfil, key: string) => {
+  if (key === "modulos") return p.permisos?.length ?? 0;
+  return (p as unknown as Record<string, string | number | null>)[key];
+};
 
 export default function PerfilesPage() {
   const { perfiles, loading, error, fetchPerfiles, removePerfil } = usePerfiles();
   const { can } = usePermissions();
+  const table = useClientTable(perfiles, searchText, sortValue);
 
   useEffect(() => {
     fetchPerfiles();
@@ -41,9 +51,9 @@ export default function PerfilesPage() {
         <ReusableTable
           title="Listado de perfiles"
           columns={columns}
-          data={perfiles}
           rowKey="id"
-          totalResults={perfiles.length}
+          {...table.tableProps}
+          searchPlaceholder="Buscar por nombre o descripción..."
           createRoute={canCreate ? "/perfiles/nuevo" : undefined}
           createText="Nuevo perfil"
         />

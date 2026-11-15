@@ -6,12 +6,20 @@ import PageState from "../../components/common/PageState";
 import ReusableTable from "../../components/tables/ReusableTable";
 import { usePermisos } from "../../hooks/usePermisos";
 import { usePermissions } from "../../hooks/usePermissions";
+import { useClientTable } from "../../hooks/useClientTable";
+import type { Permiso } from "../../types/permiso";
 import { MODULOS } from "../../utils/permissions";
 import { getPermisoColumns } from "./utils/permisoTableColumns";
+
+const searchText = (p: Permiso) => `${p.nombre} ${p.descripcion ?? ""}`;
+
+const sortValue = (p: Permiso, key: string) =>
+  (p as unknown as Record<string, string | number | null>)[key];
 
 export default function PermisosPage() {
   const { permisos, loading, error, fetchPermisos, removePermiso } = usePermisos();
   const { can } = usePermissions();
+  const table = useClientTable(permisos, searchText, sortValue);
 
   useEffect(() => {
     fetchPermisos();
@@ -41,9 +49,9 @@ export default function PermisosPage() {
         <ReusableTable
           title="Listado de permisos"
           columns={columns}
-          data={permisos}
           rowKey="id"
-          totalResults={permisos.length}
+          {...table.tableProps}
+          searchPlaceholder="Buscar por nombre o descripción..."
           createRoute={canCreate ? "/permisos/nuevo" : undefined}
           createText="Nuevo permiso"
         />

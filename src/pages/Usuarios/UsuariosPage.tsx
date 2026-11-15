@@ -7,13 +7,31 @@ import ReusableTable from "../../components/tables/ReusableTable";
 import { useAuth } from "../../hooks/useAuth";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useUsuarios } from "../../hooks/useUsuarios";
+import { useClientTable } from "../../hooks/useClientTable";
+import type { Usuario } from "../../types/usuario";
+import { formatFullName } from "../../utils/formatters";
 import { MODULOS } from "../../utils/permissions";
 import { getUsuarioColumns } from "./utils/usuarioTableColumns";
+
+const searchText = (u: Usuario) =>
+  [u.usuario, formatFullName(u), u.email, u.is_activo ? "activo" : "inactivo", ...u.perfiles.map((p) => p.nombre)].join(" ");
+
+const sortValue = (u: Usuario, key: string) => {
+  switch (key) {
+    case "nombre":
+      return formatFullName(u);
+    case "estado":
+      return u.is_activo;
+    default:
+      return (u as unknown as Record<string, string>)[key];
+  }
+};
 
 export default function UsuariosPage() {
   const { usuarios, loading, error, fetchUsuarios, removeUsuario } = useUsuarios();
   const { user } = useAuth();
   const { can } = usePermissions();
+  const table = useClientTable(usuarios, searchText, sortValue);
 
   useEffect(() => {
     fetchUsuarios();
@@ -44,9 +62,9 @@ export default function UsuariosPage() {
         <ReusableTable
           title="Listado de usuarios"
           columns={columns}
-          data={usuarios}
           rowKey="id"
-          totalResults={usuarios.length}
+          {...table.tableProps}
+          searchPlaceholder="Buscar por usuario, nombre, correo o perfil..."
           createRoute={canCreate ? "/usuarios/nuevo" : undefined}
           createText="Nuevo usuario"
         />

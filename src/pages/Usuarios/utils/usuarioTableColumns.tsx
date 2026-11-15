@@ -14,9 +14,9 @@ interface Options {
 
 export const getUsuarioColumns = ({ canUpdate, canDelete, onDelete, currentUserId }: Options): Column<Usuario>[] => {
   const columns: Column<Usuario>[] = [
-    { header: "Usuario", key: "usuario", render: (u) => <span className="font-medium text-gray-800 dark:text-white/90">{u.usuario}</span> },
-    { header: "Nombre", key: "name", render: (u) => formatFullName(u) },
-    { header: "Correo", key: "email" },
+    { header: "Usuario", key: "usuario", sortKey: "usuario", render: (u) => <span className="font-medium text-gray-800 dark:text-white/90">{u.usuario}</span> },
+    { header: "Nombre", key: "name", sortKey: "nombre", render: (u) => formatFullName(u) },
+    { header: "Correo", key: "email", sortKey: "email" },
     {
       header: "Perfiles",
       key: "perfiles",
@@ -35,6 +35,7 @@ export const getUsuarioColumns = ({ canUpdate, canDelete, onDelete, currentUserI
     },
     {
       header: "Estado",
+      sortKey: "estado",
       key: "is_activo",
       render: (u) => (
         <Badge size="sm" color={u.is_activo ? "success" : "error"}>
