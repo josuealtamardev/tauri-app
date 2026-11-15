@@ -17,7 +17,7 @@ describe("casos de uso de autenticación", () => {
 
   it("LoginUseCase delega en loginRequest", async () => {
     vi.mocked(loginRequest).mockResolvedValue(response);
-    const dto = { email: "JOSUE", password: "JOSUE" };
+    const dto = { email: "ADMIN", password: "Clave1234" };
 
     await expect(new LoginUseCase().execute(dto)).resolves.toEqual(response);
     expect(loginRequest).toHaveBeenCalledWith(dto);

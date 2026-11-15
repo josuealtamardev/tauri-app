@@ -102,7 +102,7 @@ mod tests {
             name: "Nombre".into(),
             apellido_paterno: "Apellido".into(),
             apellido_materno: None,
-            email: "u@test.com".into(),
+            email: "u@example.com".into(),
             email_verified_at: None,
             password: String::new(),
             is_activo: true,

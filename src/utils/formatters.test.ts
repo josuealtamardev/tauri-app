@@ -9,12 +9,12 @@ describe("formatFullName", () => {
   });
 
   it("capitaliza nombre y apellidos", () => {
-    expect(formatFullName(adminUser)).toBe("Josue Perez Eulogio");
+    expect(formatFullName(adminUser)).toBe("Ana Garcia Lopez");
   });
 
   it("omite el apellido materno si no existe y normaliza mayúsculas", () => {
     expect(
-      formatFullName({ ...adminUser, name: "BRIAN ROBERTO", apellido_paterno: "SALAS", apellido_materno: null })
-    ).toBe("Brian Roberto Salas");
+      formatFullName({ ...adminUser, name: "CARLOS MARIO", apellido_paterno: "RUIZ", apellido_materno: null })
+    ).toBe("Carlos Mario Ruiz");
   });
 });

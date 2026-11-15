@@ -38,8 +38,11 @@ export const authSlice = createSlice({
       state.isLoggedIn = false;
       state.checking = false;
     },
+    onClearError: (state) => {
+      state.error = null;
+    },
   },
 });
 
-export const { onLogin, onLogout, onSetError } = authSlice.actions;
+export const { onLogin, onLogout, onSetError, onClearError } = authSlice.actions;
 export default authSlice.reducer;

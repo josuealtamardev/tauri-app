@@ -6,24 +6,55 @@ import { HelmetProvider } from "react-helmet-async";
 import { createStore } from "../store";
 import type { RootState } from "../store";
 import type { User } from "../types/auth/User";
+import type { Perfil, PerfilPermiso } from "../types/perfil";
 
+type Flags = Partial<Pick<PerfilPermiso, "is_read" | "is_create" | "is_update" | "is_delete">>;
+
+/** Perfil de prueba con permisos por módulo: `perfilConPermisos("gerente", { usuarios: { is_read: true } })`. */
+export const perfilConPermisos = (nombre: string, permisos: Record<string, Flags>, id = 1): Perfil => ({
+  id,
+  nombre,
+  permisos: Object.entries(permisos).map(([modulo, flags], i) => ({
+    permiso_id: i + 1,
+    permiso_nombre: modulo,
+    is_read: false,
+    is_create: false,
+    is_update: false,
+    is_delete: false,
+    ...flags,
+  })),
+});
+
+const TODO = { is_read: true, is_create: true, is_update: true, is_delete: true };
+
+/** Administrador: tiene el permiso «administrador» (acceso total). */
 export const adminUser: User = {
   id: 1,
-  usuario: "JOSUE",
-  name: "josue",
-  apellido_paterno: "perez",
-  apellido_materno: "eulogio",
-  email: "josue@test.com",
+  usuario: "ADMIN",
+  name: "ana",
+  apellido_paterno: "garcia",
+  apellido_materno: "lopez",
+  email: "ana@example.com",
   is_activo: true,
-  perfiles: [{ id: 1, nombre: "administrador" }],
+  perfiles: [perfilConPermisos("administrador", { administrador: TODO, usuarios: TODO, perfiles: TODO, permisos: TODO })],
 };
 
+/** Gerente: solo puede ver y editar usuarios; no ve perfiles ni permisos. */
 export const gerenteUser: User = {
   ...adminUser,
   id: 2,
   usuario: "GERENTE",
   name: "Ger",
-  perfiles: [{ id: 2, nombre: "gerente" }],
+  perfiles: [perfilConPermisos("gerente", { usuarios: { is_read: true, is_update: true } }, 2)],
+};
+
+/** Usuario con sesión pero sin ningún permiso. */
+export const sinPermisosUser: User = {
+  ...adminUser,
+  id: 3,
+  usuario: "SINPERMISOS",
+  name: "Sin",
+  perfiles: [{ id: 3, nombre: "invitado", permisos: [] }],
 };
 
 /** Estado de `auth` ya con sesión iniciada (o con los cambios que se indiquen). */

@@ -58,7 +58,7 @@ fn nuevo_user(usuario: &str, password_hash: &str, activo: bool) -> User {
         name: usuario.into(),
         apellido_paterno: "Prueba".into(),
         apellido_materno: None,
-        email: format!("{}@test.com", usuario.to_lowercase()),
+        email: format!("{}@example.com", usuario.to_lowercase()),
         email_verified_at: None,
         password: password_hash.into(),
         is_activo: activo,
@@ -174,7 +174,7 @@ async fn login_devuelve_token_perfiles_y_permisos_sin_contrasena() {
 #[tokio::test]
 async fn login_acepta_correo_y_alias_email() {
     let app = test_app().await;
-    let (status, _) = app.call("POST", "/auth/login", None, Some(json!({ "email": "admin@test.com", "password": PASSWORD }))).await;
+    let (status, _) = app.call("POST", "/auth/login", None, Some(json!({ "email": "admin@example.com", "password": PASSWORD }))).await;
     assert_eq!(status, StatusCode::OK);
 }
 
@@ -251,7 +251,7 @@ async fn el_gerente_respeta_las_banderas_crear_y_eliminar() {
     let app = test_app().await;
     let token = app.login("GERENTE").await;
 
-    let nuevo = json!({ "usuario": "NUEVO", "name": "N", "apellido_paterno": "P", "email": "n@test.com", "password": "Clave1234" });
+    let nuevo = json!({ "usuario": "NUEVO", "name": "N", "apellido_paterno": "P", "email": "n@example.com", "password": "Clave1234" });
     let (status, _) = app.call("POST", "/usuarios", Some(&token), Some(nuevo)).await;
     assert_eq!(status, StatusCode::FORBIDDEN, "sin permiso de crear");
 
@@ -287,13 +287,13 @@ async fn el_admin_crea_usuarios_con_perfil_y_sin_exponer_la_contrasena() {
     let token = app.login("ADMIN").await;
 
     let nuevo = json!({
-        "usuario": "NUEVO", "name": "Nuevo", "apellido_paterno": "Pérez",
-        "email": "nuevo@test.com", "password": "Otra12345", "perfil_ids": [2, 2]
+        "usuario": "NUEVO", "name": "Nuevo", "apellido_paterno": "Gómez",
+        "email": "nuevo@example.com", "password": "Otra12345", "perfil_ids": [2, 2]
     });
     let (status, body) = app.call("POST", "/usuarios", Some(&token), Some(nuevo)).await;
 
     assert_eq!(status, StatusCode::CREATED, "{}", body);
-    assert_eq!(body["apellido_paterno"], "Pérez");
+    assert_eq!(body["apellido_paterno"], "Gómez");
     assert_eq!(body["perfiles"].as_array().unwrap().len(), 1, "los perfiles repetidos se unifican");
     assert!(body.get("password").is_none());
 
@@ -310,13 +310,13 @@ async fn no_permite_usuarios_duplicados_ni_perfiles_inexistentes() {
         "usuario": usuario, "name": "N", "apellido_paterno": "P", "email": email, "password": "Clave1234"
     });
 
-    let (status, _) = app.call("POST", "/usuarios", Some(&token), Some(base("admin", "otro@test.com"))).await;
+    let (status, _) = app.call("POST", "/usuarios", Some(&token), Some(base("admin", "otro@example.com"))).await;
     assert_eq!(status, StatusCode::CONFLICT, "usuario repetido (sin distinguir mayúsculas)");
 
-    let (status, _) = app.call("POST", "/usuarios", Some(&token), Some(base("OTRO", "ADMIN@test.com"))).await;
+    let (status, _) = app.call("POST", "/usuarios", Some(&token), Some(base("OTRO", "ADMIN@example.com"))).await;
     assert_eq!(status, StatusCode::CONFLICT, "correo repetido");
 
-    let mut con_perfil = base("OTRO", "otro@test.com");
+    let mut con_perfil = base("OTRO", "otro@example.com");
     con_perfil["perfil_ids"] = json!([99]);
     let (status, _) = app.call("POST", "/usuarios", Some(&token), Some(con_perfil)).await;
     assert_eq!(status, StatusCode::NOT_FOUND, "perfil inexistente");

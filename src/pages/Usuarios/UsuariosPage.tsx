@@ -1,0 +1,56 @@
+import { useEffect, useMemo } from "react";
+
+import PageMeta from "../../components/common/PageMeta";
+import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import PageState from "../../components/common/PageState";
+import ReusableTable from "../../components/tables/ReusableTable";
+import { useAuth } from "../../hooks/useAuth";
+import { usePermissions } from "../../hooks/usePermissions";
+import { useUsuarios } from "../../hooks/useUsuarios";
+import { MODULOS } from "../../utils/permissions";
+import { getUsuarioColumns } from "./utils/usuarioTableColumns";
+
+export default function UsuariosPage() {
+  const { usuarios, loading, error, fetchUsuarios, removeUsuario } = useUsuarios();
+  const { user } = useAuth();
+  const { can } = usePermissions();
+
+  useEffect(() => {
+    fetchUsuarios();
+  }, [fetchUsuarios]);
+
+  const canCreate = can(MODULOS.usuarios, "create");
+  const canUpdate = can(MODULOS.usuarios, "update");
+  const canDelete = can(MODULOS.usuarios, "delete");
+  const currentUserId = user?.id;
+
+  const columns = useMemo(
+    () => getUsuarioColumns({ canUpdate, canDelete, onDelete: removeUsuario, currentUserId }),
+    // removeUsuario se recrea en cada render; solo importa cuando cambian los permisos o el usuario.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [canUpdate, canDelete, currentUserId]
+  );
+
+  return (
+    <>
+      <PageMeta title="Usuarios" description="Administración de los usuarios del sistema." />
+      <PageBreadcrumb
+        pageTitle="Usuarios"
+        description="Personas que pueden iniciar sesión en el sistema."
+        links={[{ label: "Inicio", path: "/" }, { label: "Usuarios" }]}
+      />
+
+      <PageState loading={loading && usuarios.length === 0} error={error} onRetry={fetchUsuarios} loadingText="Cargando usuarios...">
+        <ReusableTable
+          title="Listado de usuarios"
+          columns={columns}
+          data={usuarios}
+          rowKey="id"
+          totalResults={usuarios.length}
+          createRoute={canCreate ? "/usuarios/nuevo" : undefined}
+          createText="Nuevo usuario"
+        />
+      </PageState>
+    </>
+  );
+}

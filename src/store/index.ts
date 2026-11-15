@@ -1,8 +1,14 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
+import permisoReducer from "./slices/permisoSlice";
+import perfilReducer from "./slices/perfilSlice";
+import usuarioReducer from "./slices/usuarioSlice";
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  permiso: permisoReducer,
+  perfil: perfilReducer,
+  usuario: usuarioReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

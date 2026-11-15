@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { HelmetProvider } from "react-helmet-async";
-import Swal from "sweetalert2";
 
 import App from "./App";
 import { createStore } from "./store";
@@ -15,7 +14,6 @@ vi.mock("./services/authService", () => ({
   loginRequest: vi.fn(),
   renewTokenRequest: vi.fn(),
 }));
-vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
 
 const response = { access_token: "token-nuevo", user: adminUser };
 
@@ -51,28 +49,26 @@ describe("App (flujo de inicio de sesión)", () => {
     const user = userEvent.setup();
     renderApp();
 
-    await user.type(await screen.findByPlaceholderText("Usuario o correo electrónico"), "JOSUE");
-    await user.type(screen.getByPlaceholderText("Escribe tu contraseña"), "JOSUE");
+    await user.type(await screen.findByPlaceholderText("Usuario o correo electrónico"), "ADMIN");
+    await user.type(screen.getByPlaceholderText("Escribe tu contraseña"), "Clave1234");
     await user.click(screen.getByRole("button", { name: "Iniciar Sesión" }));
 
-    expect(await screen.findByRole("heading", { name: "¡Bienvenido, Josue Perez Eulogio!" })).toBeInTheDocument();
-    expect(loginRequest).toHaveBeenCalledWith({ email: "JOSUE", password: "JOSUE" });
+    expect(await screen.findByRole("heading", { name: "¡Bienvenido, Ana Garcia Lopez!" })).toBeInTheDocument();
+    expect(loginRequest).toHaveBeenCalledWith({ email: "ADMIN", password: "Clave1234" });
     expect(localStorage.getItem("access_token")).toBe("token-nuevo");
     expect(window.location.pathname).toBe("/");
   });
 
-  it("con credenciales incorrectas avisa y se queda en el formulario", async () => {
+  it("con credenciales incorrectas muestra el error en el formulario", async () => {
     vi.mocked(loginRequest).mockRejectedValue(new Error("Credenciales incorrectas"));
     const user = userEvent.setup();
     renderApp();
 
-    await user.type(await screen.findByPlaceholderText("Usuario o correo electrónico"), "JOSUE");
+    await user.type(await screen.findByPlaceholderText("Usuario o correo electrónico"), "ADMIN");
     await user.type(screen.getByPlaceholderText("Escribe tu contraseña"), "mala");
     await user.click(screen.getByRole("button", { name: "Iniciar Sesión" }));
 
-    await waitFor(() =>
-      expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({ text: "Credenciales incorrectas" }))
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Credenciales incorrectas");
     expect(screen.getByRole("heading", { name: "Iniciar Sesión" })).toBeInTheDocument();
     expect(localStorage.getItem("access_token")).toBeNull();
   });
@@ -82,7 +78,7 @@ describe("App (flujo de inicio de sesión)", () => {
     vi.mocked(renewTokenRequest).mockResolvedValue(response);
     renderApp();
 
-    expect(await screen.findByRole("heading", { name: "¡Bienvenido, Josue Perez Eulogio!" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "¡Bienvenido, Ana Garcia Lopez!" })).toBeInTheDocument();
     expect(renewTokenRequest).toHaveBeenCalledOnce();
   });
 

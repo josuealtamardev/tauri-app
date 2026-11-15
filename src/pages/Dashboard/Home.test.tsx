@@ -8,7 +8,7 @@ describe("Home (bienvenida)", () => {
   it("saluda al usuario por su nombre completo y muestra su perfil", () => {
     renderWithProviders(<Home />, { preloadedState: loggedInState() });
 
-    expect(screen.getByRole("heading", { name: "¡Bienvenido, Josue Perez Eulogio!" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "¡Bienvenido, Ana Garcia Lopez!" })).toBeInTheDocument();
     expect(screen.getByText("Perfil: administrador")).toBeInTheDocument();
   });
 

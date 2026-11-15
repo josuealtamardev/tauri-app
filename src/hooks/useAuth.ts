@@ -2,12 +2,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import type { RootState } from "../store";
-import { onLogin, onLogout, onSetError } from "../store/slices/authSlice";
+import { onClearError, onLogin, onLogout, onSetError } from "../store/slices/authSlice";
 import { LoginUseCase, RenewTokenUseCase } from "../application/auth";
 import type { LoginDto } from "../types/auth";
 import { getErrorMessage } from "../utils/getErrorMessage";
-
-import Swal from "sweetalert2";
 
 const TOKEN_KEY = "access_token";
 
@@ -18,7 +16,9 @@ export const useAuth = () => {
     (state: RootState) => state.auth
   );
 
+  /** Inicia sesión. Si falla, el mensaje queda en `error` para mostrarlo en el formulario. */
   const startLogin = async (datos: LoginDto) => {
+    dispatch(onClearError());
     try {
       const response = await new LoginUseCase().execute(datos);
 
@@ -32,13 +32,7 @@ export const useAuth = () => {
       );
       navigate("/");
     } catch (err: unknown) {
-      const errorMsg = getErrorMessage(err);
-      dispatch(onSetError(errorMsg));
-      Swal.fire({
-        icon: "error",
-        title: "Oops...",
-        text: errorMsg,
-      });
+      dispatch(onSetError(getErrorMessage(err)));
     }
   };
 
@@ -60,10 +54,15 @@ export const useAuth = () => {
           user: response.user,
         })
       );
-    } catch (err: unknown) {
+    } catch {
+      // Token vencido o inválido: se vuelve al inicio de sesión sin mostrar un error al usuario.
       localStorage.removeItem(TOKEN_KEY);
-      dispatch(onSetError(getErrorMessage(err, "Error renovando token")));
+      dispatch(onLogout());
     }
+  }, [dispatch]);
+
+  const clearError = useCallback(() => {
+    dispatch(onClearError());
   }, [dispatch]);
 
   const startLogout = () => {
@@ -83,5 +82,6 @@ export const useAuth = () => {
     startLogin,
     startRenewToken,
     startLogout,
+    clearError,
   };
 };

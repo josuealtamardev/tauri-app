@@ -3,7 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
-import Swal from "sweetalert2";
 import { AxiosError } from "axios";
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 
@@ -18,8 +17,6 @@ vi.mock("react-router-dom", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-router-dom")>()),
   useNavigate: () => mockNavigate,
 }));
-
-vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
 
 vi.mock("../application/auth", () => ({
   LoginUseCase: vi.fn(),
@@ -58,7 +55,7 @@ describe("useAuth", () => {
       const { result, store } = setup();
 
       await act(async () => {
-        await result.current.startLogin({ email: "JOSUE", password: "JOSUE" });
+        await result.current.startLogin({ email: "ADMIN", password: "Clave1234" });
       });
 
       expect(localStorage.getItem("access_token")).toBe("nuevo-token");
@@ -71,7 +68,7 @@ describe("useAuth", () => {
       expect(mockNavigate).toHaveBeenCalledWith("/");
     });
 
-    it("con credenciales incorrectas guarda el error y muestra una alerta", async () => {
+    it("con credenciales incorrectas guarda el error para mostrarlo en el formulario", async () => {
       const apiError = new AxiosError("fallo", "ERR_BAD_REQUEST", undefined, undefined, {
         data: { error: "Credenciales incorrectas" },
         status: 401,
@@ -85,15 +82,12 @@ describe("useAuth", () => {
       const { result, store } = setup();
 
       await act(async () => {
-        await result.current.startLogin({ email: "JOSUE", password: "mala" });
+        await result.current.startLogin({ email: "ADMIN", password: "mala" });
       });
 
       expect(store.getState().auth.error).toBe("Credenciales incorrectas");
       expect(store.getState().auth.isLoggedIn).toBe(false);
       expect(localStorage.getItem("access_token")).toBeNull();
-      expect(Swal.fire).toHaveBeenCalledWith(
-        expect.objectContaining({ icon: "error", text: "Credenciales incorrectas" })
-      );
       expect(mockNavigate).not.toHaveBeenCalled();
     });
   });
@@ -123,7 +117,7 @@ describe("useAuth", () => {
       expect(store.getState().auth).toMatchObject({ isLoggedIn: true, user: adminUser, checking: false });
     });
 
-    it("con token inválido borra el token y deja la sesión cerrada", async () => {
+    it("con token inválido borra el token y cierra la sesión sin mostrar error", async () => {
       localStorage.setItem("access_token", "vencido");
       mockRenew(async () => {
         throw new Error("Sesión expirada");
@@ -135,7 +129,39 @@ describe("useAuth", () => {
       });
 
       expect(localStorage.getItem("access_token")).toBeNull();
-      expect(store.getState().auth).toMatchObject({ isLoggedIn: false, error: "Sesión expirada", checking: false });
+      expect(store.getState().auth).toMatchObject({ isLoggedIn: false, error: null, checking: false });
+    });
+  });
+
+  describe("clearError", () => {
+    it("borra el error guardado", async () => {
+      mockLogin(async () => {
+        throw new Error("Credenciales incorrectas");
+      });
+      const { result, store } = setup();
+
+      await act(async () => {
+        await result.current.startLogin({ email: "ADMIN", password: "mala" });
+      });
+      expect(store.getState().auth.error).toBe("Credenciales incorrectas");
+
+      act(() => {
+        result.current.clearError();
+      });
+      expect(store.getState().auth.error).toBeNull();
+    });
+
+    it("un nuevo intento de inicio de sesión limpia el error anterior", async () => {
+      mockLogin(async () => response);
+      const { result, store } = setup({
+        auth: { ...loggedInState().auth!, isLoggedIn: false, user: null, error: "Error previo" },
+      });
+
+      await act(async () => {
+        await result.current.startLogin({ email: "ADMIN", password: "Clave1234" });
+      });
+
+      expect(store.getState().auth.error).toBeNull();
     });
   });
 

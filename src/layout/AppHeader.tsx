@@ -4,24 +4,28 @@ import { Link } from "react-router";
 import { useSidebar } from "../context/SidebarContext";
 import { ThemeToggleButton } from "../components/common/ThemeToggleButton";
 import UserDropdown from "../components/header/UserDropdown";
+import BrandLogo from "../components/common/BrandLogo";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
 
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
 
+  // En móvil el menú lateral y el menú de la cabecera (tema y usuario) son excluyentes:
+  // abrir uno cierra el otro.
   const handleToggle = () => {
     if (window.innerWidth >= 1024) {
       toggleSidebar();
-    } else {
-      setApplicationMenuOpen(!isApplicationMenuOpen);
-      toggleMobileSidebar();
+      return;
     }
+    setApplicationMenuOpen(false);
+    toggleMobileSidebar();
   };
 
   const toggleApplicationMenu = () => {
-    setApplicationMenuOpen(!isApplicationMenuOpen);
-    if(isMobileOpen){
+    const willOpen = !isApplicationMenuOpen;
+    setApplicationMenuOpen(willOpen);
+    if (willOpen && isMobileOpen) {
       toggleMobileSidebar();
     }
   };
@@ -86,21 +90,14 @@ const AppHeader: React.FC = () => {
             {/* Cross Icon */}
           </button>
 
-          <Link to="/" className="lg:hidden">
-            <img
-              className="dark:hidden"
-              src="./images/logo/logo.svg"
-              alt="Logo"
-            />
-            <img
-              className="hidden dark:block"
-              src="./images/logo/logo-dark.svg"
-              alt="Logo"
-            />
+          <Link to="/" className="lg:hidden" aria-label="Laboratorio Piedad - Inicio">
+            <BrandLogo />
           </Link>
 
           <button
             onClick={toggleApplicationMenu}
+            aria-label="Menú de la cabecera"
+            aria-expanded={isApplicationMenuOpen}
             className="flex items-center justify-center w-10 h-10 text-gray-700 rounded-lg z-99999 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 lg:hidden"
           >
             <svg
@@ -155,6 +152,8 @@ const AppHeader: React.FC = () => {
           </div> */}
         </div>
         <div
+          data-testid="header-actions"
+          data-open={isApplicationMenuOpen}
           className={`${
             isApplicationMenuOpen ? "flex" : "hidden"
           } items-center justify-between w-full gap-4 px-5 py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}

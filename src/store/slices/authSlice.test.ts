@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import reducer, { onLogin, onLogout, onSetError } from "./authSlice";
+import reducer, { onClearError, onLogin, onLogout, onSetError } from "./authSlice";
 import { adminUser } from "../../test/utils";
 
 describe("authSlice", () => {
@@ -29,5 +29,12 @@ describe("authSlice", () => {
     const logged = reducer(undefined, onLogin({ id: "1", token: "abc", user: adminUser }));
     const state = reducer(logged, onSetError("Sesión expirada"));
     expect(state).toMatchObject({ error: "Sesión expirada", isLoggedIn: false, checking: false });
+  });
+
+  it("onClearError borra el mensaje sin tocar lo demás", () => {
+    const conError = reducer(undefined, onSetError("Credenciales incorrectas"));
+    const state = reducer(conError, onClearError());
+    expect(state.error).toBeNull();
+    expect(state.checking).toBe(false);
   });
 });

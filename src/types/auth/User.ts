@@ -1,19 +1,8 @@
-export interface PerfilPermiso {
-  permiso_id: number;
-  permiso_nombre?: string | null;
-  is_read: boolean;
-  is_create: boolean;
-  is_update: boolean;
-  is_delete: boolean;
-}
+import type { Perfil } from "../perfil";
 
-export interface Perfil {
-  id: number;
-  nombre: string;
-  descripcion?: string | null;
-  permisos?: PerfilPermiso[];
-}
+export type { Perfil, PerfilPermiso } from "../perfil";
 
+/** Usuario autenticado, tal como lo devuelve `POST /auth/login`. */
 export interface User {
   id: number;
   usuario: string;

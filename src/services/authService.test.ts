@@ -17,7 +17,7 @@ describe("authService", () => {
   describe("loginRequest", () => {
     it("hace POST a /auth/login con las credenciales y devuelve el cuerpo", async () => {
       vi.mocked(axiosClient.post).mockResolvedValue({ data: response });
-      const dto = { email: "JOSUE", password: "JOSUE" };
+      const dto = { email: "ADMIN", password: "Clave1234" };
 
       const result = await loginRequest(dto);
 
