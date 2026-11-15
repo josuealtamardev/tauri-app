@@ -204,7 +204,7 @@ describe("EditUsuarioPage", () => {
     renderEdit();
 
     expect(await screen.findByDisplayValue("CARLOS")).toBeInTheDocument();
-    expect(screen.getByLabelText("compras")).toBeChecked();
+    expect(await screen.findByLabelText("compras")).toBeChecked();
     expect(screen.getByLabelText("administrador")).not.toBeChecked();
     expect(screen.getByLabelText(/^contraseña/i)).toHaveValue("");
 
@@ -240,7 +240,7 @@ describe("EditUsuarioPage", () => {
     renderEdit();
 
     await screen.findByDisplayValue("CARLOS");
-    await user.click(screen.getByLabelText("administrador"));
+    await user.click(await screen.findByLabelText("administrador"));
     await user.click(screen.getByLabelText("compras"));
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
