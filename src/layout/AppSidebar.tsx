@@ -35,9 +35,8 @@ const navItems: NavItem[] = [
         className="text-gray-500 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors w-5 h-5" 
       />
     ),
-    name: "Dashboard",
-    path: "/dashboard",
-    perfil: ["usuario", "administrador"],
+    name: "Inicio",
+    path: "/",
   },
 ];
 
@@ -49,20 +48,11 @@ const AppSidebar: React.FC = () => {
   const location = useLocation();
 
   const userRoles = useMemo(() => {
-    if (!user || !user.perfil) return [];
+    if (!user || !Array.isArray(user.perfiles)) return [];
 
-    if (Array.isArray(user.perfil)) {
-      return user.perfil
-        .map((p) => (p?.nombre ? String(p.nombre).toLowerCase().trim() : ""))
-        .filter(Boolean);
-    }
-
-    const perfilObjeto = user.perfil as { nombre?: string };
-    if (perfilObjeto?.nombre) {
-      return [String(perfilObjeto.nombre).toLowerCase().trim()];
-    }
-
-    return [];
+    return user.perfiles
+      .map((p) => (p?.nombre ? String(p.nombre).toLowerCase().trim() : ""))
+      .filter(Boolean);
   }, [user]);
 
   const hasPermission = (allowedRoles?: string[]) => {

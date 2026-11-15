@@ -1,111 +1,156 @@
-import { renderHook, act } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
-import { MemoryRouter } from 'react-router-dom';
-import { useAuth } from './useAuth';
-import authReducer from '../store/slices/authSlice';
-import { LoginUseCase } from '../application/auth';
-import Cookies from 'js-cookie';
-import Swal from 'sweetalert2';
+import type { ReactNode } from "react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook, act } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { MemoryRouter } from "react-router-dom";
+import Swal from "sweetalert2";
+import { AxiosError } from "axios";
+import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 
-// 1. Mocks de dependencias externas
-vi.mock('../application/auth');
-vi.mock('js-cookie');
-vi.mock('sweetalert2', () => ({
-  default: {
-    fire: vi.fn(),
-  },
+import { useAuth } from "./useAuth";
+import { createStore } from "../store";
+import { LoginUseCase, RenewTokenUseCase } from "../application/auth";
+import { adminUser, loggedInState } from "../test/utils";
+import type { RootState } from "../store";
+
+const mockNavigate = vi.fn();
+vi.mock("react-router-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-router-dom")>()),
+  useNavigate: () => mockNavigate,
 }));
 
-// Mock de navegación
-const mockNavigate = vi.fn();
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual('react-router-dom');
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
-  };
-});
+vi.mock("sweetalert2", () => ({ default: { fire: vi.fn() } }));
 
-describe('useAuth Hook - Integration Test', () => {
-  let store: any;
+vi.mock("../application/auth", () => ({
+  LoginUseCase: vi.fn(),
+  RenewTokenUseCase: vi.fn(),
+}));
 
-  // Wrapper para proveer el contexto de Redux y Router al hook
-  const createWrapper = () => {
-    store = configureStore({ 
-      reducer: { auth: authReducer } 
-    });
-    return ({ children }: { children: React.ReactNode }) => (
-      <Provider store={store}>
-        <MemoryRouter>
-          {children}
-        </MemoryRouter>
-      </Provider>
-    );
-  };
+const response = { access_token: "nuevo-token", user: adminUser };
 
+const mockLogin = (impl: () => Promise<unknown>) =>
+  vi.mocked(LoginUseCase).mockImplementation(function () {
+    return { execute: vi.fn(impl) } as unknown as LoginUseCase;
+  });
+const mockRenew = (impl: () => Promise<unknown>) =>
+  vi.mocked(RenewTokenUseCase).mockImplementation(function () {
+    return { execute: vi.fn(impl) } as unknown as RenewTokenUseCase;
+  });
+
+const setup = (preloadedState?: Partial<RootState>) => {
+  const store = createStore(preloadedState);
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <Provider store={store}>
+      <MemoryRouter>{children}</MemoryRouter>
+    </Provider>
+  );
+  return { store, ...renderHook(() => useAuth(), { wrapper }) };
+};
+
+describe("useAuth", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('debe completar el flujo de login: ejecutar caso de uso, guardar cookie, actualizar store y navegar', async () => {
-    const mockResponse = {
-      access_token: 'valid-token',
-      user: { id: 10, usuario: 'JOSUE' }
-    };
+  describe("startLogin", () => {
+    it("guarda el token, inicia sesión y navega a la bienvenida", async () => {
+      mockLogin(async () => response);
+      const { result, store } = setup();
 
-    // Simulamos éxito en el caso de uso
-    (LoginUseCase.prototype.execute as any).mockResolvedValue(mockResponse);
+      await act(async () => {
+        await result.current.startLogin({ email: "JOSUE", password: "JOSUE" });
+      });
 
-    const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() });
-
-    // Ejecutamos la acción del hook
-    await act(async () => {
-      await result.current.startLogin({ usuario: 'JOSUE', contrasena: '123', empresaId: '1' });
+      expect(localStorage.getItem("access_token")).toBe("nuevo-token");
+      expect(store.getState().auth).toMatchObject({
+        isLoggedIn: true,
+        token: "nuevo-token",
+        id: "1",
+        user: adminUser,
+      });
+      expect(mockNavigate).toHaveBeenCalledWith("/");
     });
 
-    // Verificaciones de integración:
-    // 1. ¿Se guardó la cookie?
-    expect(Cookies.set).toHaveBeenCalledWith('access_token', 'valid-token', expect.any(Object));
-    
-    // 2. ¿Se actualizó el estado de Redux?
-    expect(result.current.isLoggedIn).toBe(true);
-    expect(result.current.token).toBe('valid-token');
-    expect(result.current.id).toBe("10");
+    it("con credenciales incorrectas guarda el error y muestra una alerta", async () => {
+      const apiError = new AxiosError("fallo", "ERR_BAD_REQUEST", undefined, undefined, {
+        data: { error: "Credenciales incorrectas" },
+        status: 401,
+        statusText: "",
+        headers: {},
+        config: {} as InternalAxiosRequestConfig,
+      } as AxiosResponse);
+      mockLogin(async () => {
+        throw apiError;
+      });
+      const { result, store } = setup();
 
-    // 3. ¿Navegó al dashboard?
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
+      await act(async () => {
+        await result.current.startLogin({ email: "JOSUE", password: "mala" });
+      });
+
+      expect(store.getState().auth.error).toBe("Credenciales incorrectas");
+      expect(store.getState().auth.isLoggedIn).toBe(false);
+      expect(localStorage.getItem("access_token")).toBeNull();
+      expect(Swal.fire).toHaveBeenCalledWith(
+        expect.objectContaining({ icon: "error", text: "Credenciales incorrectas" })
+      );
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
   });
 
-  it('debe manejar errores: actualizar store con el error y mostrar SweetAlert2', async () => {
-    const errorMsg = 'Error de credenciales';
-    (LoginUseCase.prototype.execute as any).mockRejectedValue(new Error(errorMsg));
+  describe("startRenewToken", () => {
+    it("sin token guardado cierra la verificación sin llamar al servidor", async () => {
+      const { result, store } = setup();
 
-    const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() });
+      await act(async () => {
+        await result.current.startRenewToken();
+      });
 
-    await act(async () => {
-      await result.current.startLogin({ usuario: 'error', contrasena: '123', empresaId: '1' });
+      expect(RenewTokenUseCase).not.toHaveBeenCalled();
+      expect(store.getState().auth).toMatchObject({ isLoggedIn: false, checking: false });
     });
 
-    // Verificaciones de error:
-    expect(result.current.error).toBe(errorMsg);
-    expect(result.current.isLoggedIn).toBe(false);
-    expect(Swal.fire).toHaveBeenCalledWith(expect.objectContaining({
-      icon: 'error',
-      text: errorMsg
-    }));
+    it("con token válido restablece la sesión y rota el token", async () => {
+      localStorage.setItem("access_token", "viejo");
+      mockRenew(async () => response);
+      const { result, store } = setup();
+
+      await act(async () => {
+        await result.current.startRenewToken();
+      });
+
+      expect(localStorage.getItem("access_token")).toBe("nuevo-token");
+      expect(store.getState().auth).toMatchObject({ isLoggedIn: true, user: adminUser, checking: false });
+    });
+
+    it("con token inválido borra el token y deja la sesión cerrada", async () => {
+      localStorage.setItem("access_token", "vencido");
+      mockRenew(async () => {
+        throw new Error("Sesión expirada");
+      });
+      const { result, store } = setup();
+
+      await act(async () => {
+        await result.current.startRenewToken();
+      });
+
+      expect(localStorage.getItem("access_token")).toBeNull();
+      expect(store.getState().auth).toMatchObject({ isLoggedIn: false, error: "Sesión expirada", checking: false });
+    });
   });
 
-  it('debe limpiar todo al ejecutar startLogout', () => {
-    const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() });
+  describe("startLogout", () => {
+    it("limpia la sesión y vuelve al inicio de sesión", () => {
+      localStorage.setItem("access_token", "abc");
+      const { result, store } = setup(loggedInState());
 
-    act(() => {
-      result.current.startLogout();
+      act(() => {
+        result.current.startLogout();
+      });
+
+      expect(localStorage.getItem("access_token")).toBeNull();
+      expect(store.getState().auth).toMatchObject({ isLoggedIn: false, user: null, token: undefined });
+      expect(mockNavigate).toHaveBeenCalledWith("/signin");
     });
-
-    expect(Cookies.remove).toHaveBeenCalledWith('access_token');
-    expect(result.current.isLoggedIn).toBe(false);
-    expect(mockNavigate).toHaveBeenCalledWith('/login');
   });
 });

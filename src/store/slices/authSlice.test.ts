@@ -1,63 +1,33 @@
-import { describe, it, expect } from 'vitest';
-import authReducer, { onLogin, onLogout, onSetError } from './authSlice';
+import { describe, it, expect } from "vitest";
+import reducer, { onLogin, onLogout, onSetError } from "./authSlice";
+import { adminUser } from "../../test/utils";
 
-describe('authSlice Unit Tests', () => {
-  
-  const initialState = {
-    id: undefined, 
-    token: undefined, 
-    profiles: [],
-    isLoggedIn: false,
-    error: null,
-    checking: true,
-  };
-
-  it('debe retornar el estado inicial por defecto', () => {
-    const state = authReducer(undefined, { type: '@@INIT' });
-    expect(state).toEqual(initialState);
+describe("authSlice", () => {
+  it("empieza verificando la sesión (checking) y sin usuario", () => {
+    const state = reducer(undefined, { type: "@@INIT" });
+    expect(state).toMatchObject({ user: null, isLoggedIn: false, checking: true, token: undefined });
   });
 
-  it('debe manejar onLogin correctamente y establecer la sesión', () => {
-    const loginPayload = {
-      id: '1',
-      token: 'fake-jwt-token-123',
-      profiles: [],
-    };
-
-    const state = authReducer(initialState, onLogin(loginPayload));
-
-    expect(state.isLoggedIn).toBe(true);
-    expect(state.checking).toBe(false);
-    expect(state.token).toBe(loginPayload.token);
-    expect(state.id).toBe(loginPayload.id);
-    expect(state.error).toBeNull();
-  });
-
-  it('debe manejar onLogout y limpiar el estado de autenticación', () => {
-    const authenticatedState = {
-      id: '1',
-      token: 'some-token',
-      profiles: [],
+  it("onLogin guarda la sesión y termina la verificación", () => {
+    const state = reducer(undefined, onLogin({ id: "1", token: "abc", user: adminUser }));
+    expect(state).toMatchObject({
+      id: "1",
+      token: "abc",
+      user: adminUser,
       isLoggedIn: true,
       checking: false,
-      error: null,
-    };
-
-    const state = authReducer(authenticatedState, onLogout());
-
-    expect(state.isLoggedIn).toBe(false);
-    expect(state.checking).toBe(false); 
-    expect(state.token).toBeUndefined(); 
-    expect(state.id).toBeUndefined();   
-    expect(state.profiles).toEqual([]);
+    });
   });
 
-  it('debe manejar onSetError y guardar el mensaje de error', () => {
-    const errorMsg = 'Credenciales incorrectas';
-    const state = authReducer(initialState, onSetError(errorMsg));
+  it("onLogout limpia la sesión", () => {
+    const logged = reducer(undefined, onLogin({ id: "1", token: "abc", user: adminUser }));
+    const state = reducer(logged, onLogout());
+    expect(state).toMatchObject({ id: undefined, token: undefined, user: null, isLoggedIn: false, checking: false });
+  });
 
-    expect(state.error).toBe(errorMsg);
-    expect(state.isLoggedIn).toBe(false);
-    expect(state.checking).toBe(false);
+  it("onSetError guarda el mensaje y deja la sesión cerrada", () => {
+    const logged = reducer(undefined, onLogin({ id: "1", token: "abc", user: adminUser }));
+    const state = reducer(logged, onSetError("Sesión expirada"));
+    expect(state).toMatchObject({ error: "Sesión expirada", isLoggedIn: false, checking: false });
   });
 });

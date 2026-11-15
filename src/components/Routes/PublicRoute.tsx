@@ -15,7 +15,7 @@ export default function PublicRoute({ children }: Props) {
   }
 
   if (isLoggedIn) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return children;

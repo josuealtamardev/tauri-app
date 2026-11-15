@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
@@ -38,7 +37,7 @@ export default function SignInForm() {
               Iniciar Sesión
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              ¡Ingresa tu correo electrónico y contraseña para iniciar sesión!
+              Ingresa tu usuario o correo electrónico y tu contraseña para iniciar sesión.
             </p>
           </div>
           <div>
@@ -46,11 +45,11 @@ export default function SignInForm() {
               <div className="space-y-6">
                 <div>
                   <Label>
-                    Email <span className="text-error-500">*</span>{" "}
+                    Usuario o correo <span className="text-error-500">*</span>{" "}
                   </Label>
-                  <Input 
+                  <Input
                     type="text"
-                    placeholder="Email" 
+                    placeholder="Usuario o correo electrónico"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -78,14 +77,6 @@ export default function SignInForm() {
                       )}
                     </span>
                   </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <Link
-                    to="/reset-password"
-                    className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
-                  >
-                    Olvidaste tu contraseña?
-                  </Link>
                 </div>
                 <div>
                   <Button 

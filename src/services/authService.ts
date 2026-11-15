@@ -1,31 +1,17 @@
-import { invoke } from "@tauri-apps/api/core";
-import type{ LoginDto, LoginResponse } from "../types/auth";
+import { axiosClient } from "../infrastructure/api/AxiosClient";
+import type { LoginDto, LoginResponse } from "../types/auth";
 
+// POST /api/auth/login — `email` acepta el correo o el nombre de usuario.
 export async function loginRequest(data: LoginDto): Promise<LoginResponse> {
-  try {
-    const rustUser = await invoke<any>("login_user_command", {
-      email: data.email,
-      password: data.password,
-    });
-
-    return rustUser;
-
-  } catch (error) {
-    throw error;
-  }
+  const { data: response } = await axiosClient.post<LoginResponse>("/auth/login", data);
+  return response;
 }
 
+// POST /api/auth/renew — el interceptor de Axios envía el token guardado como Bearer.
 export async function renewTokenRequest(): Promise<LoginResponse> {
-  const currentToken = localStorage.getItem("access_token") || "";
-  const authorizationHeader = `Bearer ${currentToken}`;
-
   try {
-    const rustResponse = await invoke<any>("renew_token_command", {
-      authorization: authorizationHeader
-    });
-
-    return rustResponse;
-
+    const { data } = await axiosClient.post<LoginResponse>("/auth/renew");
+    return data;
   } catch (error) {
     localStorage.removeItem("access_token");
     throw error;

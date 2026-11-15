@@ -1,79 +1,50 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { loginRequest, renewTokenRequest } from './authService';
-import { axiosClient } from '../infrastructure/api/AxiosClient';
-import Cookies from 'js-cookie';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { loginRequest, renewTokenRequest } from "./authService";
+import { axiosClient } from "../infrastructure/api/AxiosClient";
+import { adminUser } from "../test/utils";
 
-// 1. Mockeamos el cliente de Axios
-vi.mock('../infrastructure/api/AxiosClient', () => ({
-  axiosClient: {
-    post: vi.fn(),
-    get: vi.fn(),
-  },
+vi.mock("../infrastructure/api/AxiosClient", () => ({
+  axiosClient: { post: vi.fn() },
 }));
 
-// 2. Mockeamos js-cookie de forma simple y dejamos que TypeScript use los tipos de @types/js-cookie
-vi.mock('js-cookie', () => ({
-  default: {
-    get: vi.fn(),
-  },
-}));
+const response = { access_token: "abc", user: adminUser };
 
-const mockedGetCookie = Cookies.get as unknown as {
-  mockImplementation: (fn: (name: string) => string | undefined) => unknown;
-};
-
-describe('authService - Infrastructure Layer', () => {
-  
+describe("authService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  describe('loginRequest', () => {
-    it('debe realizar una petición POST a /auth/login con los datos del DTO', async () => {
-      const mockDto = { usuario: 'JOSUE', contrasena: '123', empresaId: '1' };
-      const mockResponse = { data: { access_token: 'abc-123', user: { id: 1 } } };
-      
-      vi.mocked(axiosClient.post).mockResolvedValue(mockResponse);
+  describe("loginRequest", () => {
+    it("hace POST a /auth/login con las credenciales y devuelve el cuerpo", async () => {
+      vi.mocked(axiosClient.post).mockResolvedValue({ data: response });
+      const dto = { email: "JOSUE", password: "JOSUE" };
 
-      const result = await loginRequest(mockDto);
+      const result = await loginRequest(dto);
 
-      expect(axiosClient.post).toHaveBeenCalledWith('/auth/login', mockDto);
-      expect(result).toEqual(mockResponse.data);
+      expect(axiosClient.post).toHaveBeenCalledWith("/auth/login", dto);
+      expect(result).toEqual(response);
+    });
+
+    it("propaga el error si las credenciales son incorrectas", async () => {
+      vi.mocked(axiosClient.post).mockRejectedValue(new Error("401"));
+      await expect(loginRequest({ email: "x", password: "y" })).rejects.toThrow("401");
     });
   });
 
-  describe('renewTokenRequest', () => {
-    it('debe obtener el token de las cookies y enviarlo en los headers', async () => {
-      const mockToken = 'token-guardado-en-cookies';
-      const mockResponse = { data: { access_token: 'nuevo-token', user: { id: 1 } } };
-      
-      mockedGetCookie.mockImplementation(() => mockToken);
-      vi.mocked(axiosClient.get).mockResolvedValue(mockResponse);
+  describe("renewTokenRequest", () => {
+    it("hace POST a /auth/renew y devuelve el cuerpo", async () => {
+      vi.mocked(axiosClient.post).mockResolvedValue({ data: response });
 
-      const result = await renewTokenRequest();
-
-      expect(Cookies.get).toHaveBeenCalledWith('access_token');
-
-      expect(axiosClient.get).toHaveBeenCalledWith('/auth/renew-token', {
-        headers: {
-          'Authorization': `Bearer ${mockToken}`
-        }
-      });
-
-      expect(result).toEqual(mockResponse.data);
+      await expect(renewTokenRequest()).resolves.toEqual(response);
+      expect(axiosClient.post).toHaveBeenCalledWith("/auth/renew");
     });
 
-    it('debe enviar un string vacío si la cookie access_token no existe', async () => {
-      mockedGetCookie.mockImplementation(() => undefined);
-      vi.mocked(axiosClient.get).mockResolvedValue({ data: {} });
+    it("borra el token guardado si la renovación falla", async () => {
+      localStorage.setItem("access_token", "viejo");
+      vi.mocked(axiosClient.post).mockRejectedValue(new Error("401"));
 
-      await renewTokenRequest();
-
-      expect(axiosClient.get).toHaveBeenCalledWith('/auth/renew-token', {
-        headers: {
-          'Authorization': 'Bearer '
-        }
-      });
+      await expect(renewTokenRequest()).rejects.toThrow("401");
+      expect(localStorage.getItem("access_token")).toBeNull();
     });
   });
 });

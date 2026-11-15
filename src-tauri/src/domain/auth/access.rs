@@ -74,3 +74,111 @@ impl Access {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::perfiles::entity::{Perfil, PerfilPermiso};
+
+    fn permiso(nombre: &str, r: bool, c: bool, u: bool, d: bool) -> PerfilPermiso {
+        PerfilPermiso {
+            permiso_id: 1,
+            permiso_nombre: Some(nombre.to_string()),
+            is_read: r,
+            is_create: c,
+            is_update: u,
+            is_delete: d,
+        }
+    }
+
+    fn perfil(nombre: &str, permisos: Vec<PerfilPermiso>) -> Perfil {
+        Perfil { id: Some(1), nombre: nombre.to_string(), descripcion: None, created_at: None, updated_at: None, permisos }
+    }
+
+    fn usuario(perfiles: Vec<Perfil>) -> User {
+        User {
+            id: Some(7),
+            usuario: "U".into(),
+            name: "Nombre".into(),
+            apellido_paterno: "Apellido".into(),
+            apellido_materno: None,
+            email: "u@test.com".into(),
+            email_verified_at: None,
+            password: String::new(),
+            is_activo: true,
+            foto: None,
+            firma: None,
+            remember_token: None,
+            created_at: None,
+            updated_at: None,
+            perfiles,
+        }
+    }
+
+    #[test]
+    fn el_administrador_puede_todo() {
+        let access = Access::from_user(&usuario(vec![perfil(
+            "administrador",
+            vec![permiso(ADMIN_PERMISO, true, true, true, true)],
+        )]));
+
+        assert!(access.is_admin());
+        assert!(access.can(MODULO_USUARIOS, Action::Delete));
+        assert!(access.can("modulo-inexistente", Action::Create));
+        assert!(access.require_admin("x").is_ok());
+    }
+
+    #[test]
+    fn el_permiso_administrador_sin_banderas_no_cuenta() {
+        let access = Access::from_user(&usuario(vec![perfil(
+            "x",
+            vec![permiso(ADMIN_PERMISO, false, false, false, false)],
+        )]));
+
+        assert!(!access.is_admin());
+        assert!(matches!(access.require_admin("solo admin"), Err(AppError::Forbidden(_))));
+    }
+
+    #[test]
+    fn un_perfil_solo_puede_lo_que_se_le_asigno() {
+        let access = Access::from_user(&usuario(vec![perfil(
+            "gerente",
+            vec![permiso(MODULO_USUARIOS, true, false, true, false)],
+        )]));
+
+        assert!(!access.is_admin());
+        assert!(access.can(MODULO_USUARIOS, Action::Read));
+        assert!(access.can(MODULO_USUARIOS, Action::Update));
+        assert!(!access.can(MODULO_USUARIOS, Action::Create));
+        assert!(!access.can(MODULO_USUARIOS, Action::Delete));
+        assert!(!access.can(MODULO_PERFILES, Action::Read));
+        assert!(!access.can(MODULO_PERMISOS, Action::Read));
+    }
+
+    #[test]
+    fn con_varios_perfiles_se_suman_los_permisos() {
+        let access = Access::from_user(&usuario(vec![
+            perfil("lector", vec![permiso(MODULO_USUARIOS, true, false, false, false)]),
+            perfil("editor", vec![permiso(MODULO_USUARIOS, false, true, true, false)]),
+        ]));
+
+        assert!(access.can(MODULO_USUARIOS, Action::Read));
+        assert!(access.can(MODULO_USUARIOS, Action::Create));
+        assert!(access.can(MODULO_USUARIOS, Action::Update));
+        assert!(!access.can(MODULO_USUARIOS, Action::Delete));
+    }
+
+    #[test]
+    fn el_nombre_del_modulo_no_distingue_mayusculas() {
+        let access = Access::from_user(&usuario(vec![perfil("x", vec![permiso("Usuarios", true, false, false, false)])]));
+        assert!(access.can("usuarios", Action::Read));
+    }
+
+    #[test]
+    fn un_usuario_sin_perfiles_no_puede_nada() {
+        let access = Access::from_user(&usuario(vec![]));
+        assert!(!access.is_admin());
+        assert!(!access.can(MODULO_USUARIOS, Action::Read));
+        assert_eq!(access.user_id, 7);
+    }
+}

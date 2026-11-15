@@ -2,7 +2,7 @@ import { useState } from "react";
 // import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { useAuth } from "../../hooks/useAuth";
-import { formatFullName } from "../../utils/formatters";
+
 export default function UserDropdown() {
   const { user,startLogout } = useAuth(); 
   const [isOpen, setIsOpen] = useState(false);

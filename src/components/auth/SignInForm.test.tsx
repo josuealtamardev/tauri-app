@@ -1,113 +1,69 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react/pure";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { MemoryRouter } from "react-router";
-import SignInForm from "./SignInForm";
-import { useAuth } from "../../hooks/useAuth";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
-// 1. Mockeamos el hook useAuth
+import SignInForm from "./SignInForm";
+import { renderWithProviders } from "../../test/utils";
+
+const startLogin = vi.fn();
 vi.mock("../../hooks/useAuth", () => ({
-  useAuth: vi.fn(),
+  useAuth: () => ({ startLogin }),
 }));
 
-const mockedUseAuth = vi.mocked(useAuth);
+const usuario = () => screen.getByPlaceholderText("Usuario o correo electrónico");
+const clave = () => screen.getByPlaceholderText("Escribe tu contraseña");
+const boton = () => screen.getByRole("button", { name: /iniciar sesión|iniciando/i });
 
-describe("SignInForm Component", () => {
-  const mockStartLogin = vi.fn();
-
+describe("SignInForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    
-    mockedUseAuth.mockImplementation(() => ({
-      id: undefined,
-      token: undefined,
-      profiles: [],
-      error: null,
-      isLoggedIn: false,
-      checking: false,
-      startLogin: mockStartLogin,
-      startRenewToken: vi.fn(() => Promise.resolve()),
-      startLogout: vi.fn(),
-    }));
+    startLogin.mockResolvedValue(undefined);
   });
 
+  it("muestra los campos y el botón", () => {
+    renderWithProviders(<SignInForm />);
 
-  const renderComponent = () =>
-    render(
-      <MemoryRouter>
-        <SignInForm />
-      </MemoryRouter>
-    );
-    it("debe renderizar correctamente todos los campos del formulario", () => {
-    renderComponent();
-
-    expect(screen.getByPlaceholderText(/Usuario/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/Enter your password/i)).toBeInTheDocument();
-
-    expect(screen.getByText(/Selecciona una empresa/i)).toBeInTheDocument();
-
-    const submitButton = screen.getByRole("button", { name: /^Sign in$/i });
-    expect(submitButton).toBeInTheDocument();
-    });
-
-  it("debe actualizar los valores de los inputs cuando el usuario escribe", () => {
-    renderComponent();
-
-    const usuarioInput = screen.getByPlaceholderText(/Usuario/i) as HTMLInputElement;
-    const passwordInput = screen.getByPlaceholderText(/Enter your password/i) as HTMLInputElement;
-
-    fireEvent.change(usuarioInput, { target: { value: "JOSUE" } });
-    fireEvent.change(passwordInput, { target: { value: "password123" } });
-
-    expect(usuarioInput.value).toBe("JOSUE");
-    expect(passwordInput.value).toBe("password123");
+    expect(screen.getByRole("heading", { name: "Iniciar Sesión" })).toBeInTheDocument();
+    expect(usuario()).toBeInTheDocument();
+    expect(clave()).toHaveAttribute("type", "password");
+    expect(boton()).toBeEnabled();
   });
 
-    it("debe alternar la visibilidad de la contraseña al hacer clic en el icono del ojo", () => {
-        renderComponent();
-        
-        const passwordInput = screen.getByPlaceholderText(/Enter your password/i) as HTMLInputElement;
-        const toggleButton = screen.getByTestId("password-toggle");
+  it("envía el usuario y la contraseña escritos", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SignInForm />);
 
-        expect(passwordInput.type).toBe("password");
+    await user.type(usuario(), "JOSUE");
+    await user.type(clave(), "secreto");
+    await user.click(boton());
 
-        fireEvent.click(toggleButton);
-        expect(passwordInput.type).toBe("text");
+    expect(startLogin).toHaveBeenCalledWith({ email: "JOSUE", password: "secreto" });
+  });
 
-        fireEvent.click(toggleButton);
-        expect(passwordInput.type).toBe("password");
-    });
+  it("permite mostrar y ocultar la contraseña", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SignInForm />);
 
-    it("debe llamar a startLogin con los datos correctos al enviar el formulario", async () => {
-        renderComponent();
+    await user.click(screen.getByTestId("password-toggle"));
+    expect(clave()).toHaveAttribute("type", "text");
 
-        fireEvent.change(screen.getByPlaceholderText(/Usuario/i), {
-        target: { value: "josue_perez" },
-        });
-        fireEvent.change(screen.getByPlaceholderText(/Enter your password/i), {
-        target: { value: "admin123" },
-        });
+    await user.click(screen.getByTestId("password-toggle"));
+    expect(clave()).toHaveAttribute("type", "password");
+  });
 
-        const submitButton = screen.getByRole("button", { name: /^Sign in$/i });
-        fireEvent.click(submitButton);
+  it("deshabilita el botón mientras inicia sesión", async () => {
+    let terminar!: () => void;
+    startLogin.mockImplementation(() => new Promise<void>((resolve) => (terminar = resolve)));
+    const user = userEvent.setup();
+    renderWithProviders(<SignInForm />);
 
-        await waitFor(() => {
-        expect(mockStartLogin).toHaveBeenCalledWith(expect.objectContaining({
-            usuario: "josue_perez",
-            contrasena: "admin123",
-        }));
-        });
-    });
+    await user.type(usuario(), "JOSUE");
+    await user.type(clave(), "x");
+    await user.click(boton());
 
-    it("debe mostrar el estado de carga y deshabilitar el botón al enviar", async () => {
-        mockStartLogin.mockReturnValue(new Promise(() => {}));
+    expect(screen.getByRole("button", { name: /iniciando sesión/i })).toBeDisabled();
 
-        renderComponent();
-
-        // Ajuste para el botón principal
-        const submitButton = screen.getByRole("button", { name: /^Sign in$/i });
-        fireEvent.click(submitButton);
-
-        expect(submitButton).toBeDisabled();
-        expect(screen.getByText(/Signing in.../i)).toBeInTheDocument();
-    });
+    terminar();
+    await waitFor(() => expect(boton()).toBeEnabled());
+  });
 });

@@ -1,28 +1,28 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useCallback } from "react";
-import Cookies from "js-cookie";
 import { useNavigate } from "react-router-dom";
 import type { RootState } from "../store";
 import { onLogin, onLogout, onSetError } from "../store/slices/authSlice";
 import { LoginUseCase, RenewTokenUseCase } from "../application/auth";
 import type { LoginDto } from "../types/auth";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 import Swal from "sweetalert2";
-import { AxiosError } from "axios";
+
+const TOKEN_KEY = "access_token";
 
 export const useAuth = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { id, token, user, isLoggedIn,checking, error } = useSelector(
+  const { id, token, user, isLoggedIn, checking, error } = useSelector(
     (state: RootState) => state.auth
   );
 
   const startLogin = async (datos: LoginDto) => {
     try {
-      const useCase = new LoginUseCase();
-      const response = await useCase.execute(datos);
+      const response = await new LoginUseCase().execute(datos);
 
-      localStorage.setItem("access_token", response.access_token);
+      localStorage.setItem(TOKEN_KEY, response.access_token);
       dispatch(
         onLogin({
           id: response.user.id.toString(),
@@ -30,15 +30,9 @@ export const useAuth = () => {
           user: response.user,
         })
       );
-      navigate("/dashboard");
+      navigate("/");
     } catch (err: unknown) {
-      console.log(err)
-      let errorMsg = "Error en el servidor";
-      if (err instanceof AxiosError) {
-        errorMsg = err.response?.data?.error || errorMsg;
-      } else if (err instanceof Error) {
-        errorMsg = err.message;
-      }
+      const errorMsg = getErrorMessage(err);
       dispatch(onSetError(errorMsg));
       Swal.fire({
         icon: "error",
@@ -49,12 +43,16 @@ export const useAuth = () => {
   };
 
   const startRenewToken = useCallback(async () => {
+    // Sin token guardado no hay sesión que renovar: se evita una petición que fallaría con 401.
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      dispatch(onLogout());
+      return;
+    }
+
     try {
-      const useCase = new RenewTokenUseCase();
-      const response = await useCase.execute();
+      const response = await new RenewTokenUseCase().execute();
 
-      localStorage.setItem("access_token", response.access_token);
-
+      localStorage.setItem(TOKEN_KEY, response.access_token);
       dispatch(
         onLogin({
           id: response.user.id.toString(),
@@ -63,23 +61,15 @@ export const useAuth = () => {
         })
       );
     } catch (err: unknown) {
-      let errorMsg = "Error renovando token";
-
-      if (err instanceof AxiosError) {
-        errorMsg = err.response?.data?.error || errorMsg;
-      } else if (err instanceof Error) {
-        errorMsg = err.message;
-      }
-
-      localStorage.removeItem("access_token");
-      dispatch(onSetError(errorMsg));
+      localStorage.removeItem(TOKEN_KEY);
+      dispatch(onSetError(getErrorMessage(err, "Error renovando token")));
     }
   }, [dispatch]);
 
   const startLogout = () => {
-    localStorage.removeItem("access_token");
+    localStorage.removeItem(TOKEN_KEY);
     dispatch(onLogout());
-    navigate("/login");
+    navigate("/signin");
   };
 
   return {
