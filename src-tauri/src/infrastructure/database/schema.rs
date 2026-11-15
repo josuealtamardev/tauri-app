@@ -77,6 +77,11 @@ fn seed_candidates() -> Vec<PathBuf> {
     if let Ok(custom) = std::env::var("LAB_SEED_FILE") {
         paths.push(PathBuf::from(custom));
     }
+    // Instalado: Tauri copia los recursos junto al ejecutable.
+    if let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf())) {
+        paths.push(dir.join("seeds/seguridad_seed.sql"));
+        paths.push(dir.join("resources/seeds/seguridad_seed.sql"));
+    }
     paths.push(PathBuf::from("seeds/seguridad_seed.sql"));
     paths.push(PathBuf::from("src-tauri/seeds/seguridad_seed.sql"));
     paths
