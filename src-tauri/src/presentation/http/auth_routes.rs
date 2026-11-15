@@ -5,10 +5,10 @@ use serde::Deserialize;
 
 use crate::application::auth::login_user::LoginUserUseCase;
 use crate::application::auth::renew_token::RenewTokenUseCase;
+use crate::domain::auth::access::Access;
 use crate::domain::auth::response::LoginResponse;
 use crate::domain::error::AppError;
 use super::error::ApiError;
-use super::middleware::AuthUser;
 use super::state::AppState;
 
 #[derive(Deserialize)]
@@ -41,11 +41,11 @@ async fn login(
 
 async fn renew(
     State(state): State<AppState>,
-    Extension(AuthUser(user_id)): Extension<AuthUser>,
+    Extension(access): Extension<Access>,
 ) -> Result<Json<LoginResponse>, ApiError> {
     let use_case = RenewTokenUseCase::new(state.users, state.tokens);
     use_case
-        .execute(user_id)
+        .execute(access.user_id)
         .await
         .map(Json)
         .map_err(|e| ApiError(AppError::Unauthorized(e)))

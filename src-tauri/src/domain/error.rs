@@ -7,6 +7,8 @@ pub enum AppError {
     NotFound(String),
     Conflict(String),
     Unauthorized(String),
+    /// Sesión válida pero sin permiso para la operación.
+    Forbidden(String),
     Internal(String),
 }
 
@@ -17,6 +19,7 @@ impl fmt::Display for AppError {
             | AppError::NotFound(m)
             | AppError::Conflict(m)
             | AppError::Unauthorized(m)
+            | AppError::Forbidden(m)
             | AppError::Internal(m) => write!(f, "{}", m),
         }
     }

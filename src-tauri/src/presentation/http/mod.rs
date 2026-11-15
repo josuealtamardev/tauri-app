@@ -1,4 +1,6 @@
 //! API REST (Axum). Todas las rutas cuelgan de `/api`; salvo `/api/health` y `/api/auth/login`, exigen un JWT.
+//! Los módulos `usuarios`, `perfiles` y `permisos` además exigen el permiso correspondiente
+//! (o el permiso `administrador`, que lo permite todo).
 pub mod auth_routes;
 pub mod error;
 pub mod middleware;
@@ -13,6 +15,8 @@ use axum::routing::get;
 use axum::Router;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 
+use crate::domain::auth::access::{MODULO_PERFILES, MODULO_PERMISOS, MODULO_USUARIOS};
+use middleware::{authorize, ModuleGuard};
 pub use state::AppState;
 
 fn cors() -> CorsLayer {
@@ -35,12 +39,17 @@ fn cors() -> CorsLayer {
         .allow_credentials(true)
 }
 
+/// Protege un grupo de rutas con el permiso del módulo indicado.
+fn guarded(routes: Router<AppState>, modulo: &'static str) -> Router<AppState> {
+    routes.layer(from_fn_with_state(ModuleGuard(modulo), authorize))
+}
+
 pub fn build_router(state: AppState) -> Router {
     let protected = Router::new()
         .merge(auth_routes::protected_routes())
-        .merge(permisos_routes::routes())
-        .merge(perfiles_routes::routes())
-        .merge(usuarios_routes::routes())
+        .merge(guarded(permisos_routes::routes(), MODULO_PERMISOS))
+        .merge(guarded(perfiles_routes::routes(), MODULO_PERFILES))
+        .merge(guarded(usuarios_routes::routes(), MODULO_USUARIOS))
         .layer(from_fn_with_state(state.clone(), middleware::require_auth));
 
     let public = Router::new()

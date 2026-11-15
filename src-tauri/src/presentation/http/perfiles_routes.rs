@@ -1,8 +1,9 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, put};
-use axum::{Json, Router};
+use axum::{Extension, Json, Router};
 
+use crate::domain::auth::access::Access;
 use crate::application::perfiles::create_perfil::CreatePerfilUseCase;
 use crate::application::perfiles::delete_perfil::DeletePerfilUseCase;
 use crate::application::perfiles::get_all_perfiles::GetAllPerfilesUseCase;
@@ -30,9 +31,12 @@ async fn show(State(state): State<AppState>, Path(id): Path<i64>) -> Result<Json
 
 async fn create(
     State(state): State<AppState>,
+    Extension(access): Extension<Access>,
     Json(datos): Json<Perfil>,
 ) -> Result<(StatusCode, Json<Perfil>), ApiError> {
-    let perfil = CreatePerfilUseCase::new(state.perfiles, state.permisos).execute(datos).await?;
+    let perfil = CreatePerfilUseCase::new(state.perfiles, state.permisos)
+        .execute(datos, &access)
+        .await?;
     Ok((StatusCode::CREATED, Json(perfil)))
 }
 
@@ -47,11 +51,12 @@ async fn update(
 /// Reemplaza todos los permisos del perfil con el arreglo recibido.
 async fn set_permisos(
     State(state): State<AppState>,
+    Extension(access): Extension<Access>,
     Path(id): Path<i64>,
     Json(permisos): Json<Vec<PerfilPermiso>>,
 ) -> Result<Json<Perfil>, ApiError> {
     let perfil = SetPerfilPermisosUseCase::new(state.perfiles, state.permisos)
-        .execute(id, permisos)
+        .execute(id, permisos, &access)
         .await?;
     Ok(Json(perfil))
 }

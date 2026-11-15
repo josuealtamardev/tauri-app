@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use crate::domain::auth::access::Access;
 use crate::domain::error::AppError;
 use crate::domain::perfiles::entity::{Perfil, PerfilPermiso};
 use crate::domain::perfiles::repository::PerfilRepository;
@@ -41,7 +42,15 @@ impl SetPerfilPermisosUseCase {
         Self { perfil_repository, permiso_repository }
     }
 
-    pub async fn execute(&self, perfil_id: i64, permisos: Vec<PerfilPermiso>) -> Result<Perfil, AppError> {
+    /// Cambiar los permisos de un perfil es exclusivo de los administradores.
+    pub async fn execute(
+        &self,
+        perfil_id: i64,
+        permisos: Vec<PerfilPermiso>,
+        actor: &Access,
+    ) -> Result<Perfil, AppError> {
+        actor.require_admin("Solo un administrador puede cambiar los permisos de un perfil")?;
+
         if self.perfil_repository.find_by_id(perfil_id).await?.is_none() {
             return Err(AppError::NotFound("El perfil no existe".to_string()));
         }

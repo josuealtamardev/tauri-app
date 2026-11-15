@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::domain::auth::access::Access;
 use crate::domain::error::AppError;
 use crate::domain::perfiles::repository::PerfilRepository;
 use crate::domain::services::password_service::PasswordService;
@@ -23,7 +24,12 @@ impl CreateUserUseCase {
         Self { user_repository, perfil_repository, password_service }
     }
 
-    pub async fn execute(&self, datos: NewUser) -> Result<User, AppError> {
+    /// `actor` es quien crea el usuario: solo un administrador puede asignarle perfiles.
+    pub async fn execute(&self, datos: NewUser, actor: &Access) -> Result<User, AppError> {
+        if !datos.perfil_ids.is_empty() {
+            actor.require_admin("Solo un administrador puede asignar perfiles a un usuario")?;
+        }
+
         let usuario = datos.usuario.trim().to_string();
         let name = datos.name.trim().to_string();
         let apellido_paterno = datos.apellido_paterno.trim().to_string();

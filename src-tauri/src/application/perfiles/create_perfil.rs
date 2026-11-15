@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::domain::auth::access::Access;
 use crate::domain::error::AppError;
 use crate::domain::perfiles::entity::Perfil;
 use crate::domain::perfiles::repository::PerfilRepository;
@@ -20,7 +21,12 @@ impl CreatePerfilUseCase {
         Self { perfil_repository, permiso_repository }
     }
 
-    pub async fn execute(&self, mut perfil: Perfil) -> Result<Perfil, AppError> {
+    /// Asignar permisos a un perfil es exclusivo de los administradores.
+    pub async fn execute(&self, mut perfil: Perfil, actor: &Access) -> Result<Perfil, AppError> {
+        if !perfil.permisos.is_empty() {
+            actor.require_admin("Solo un administrador puede asignar permisos a un perfil")?;
+        }
+
         perfil.nombre = perfil.nombre.trim().to_string();
         if perfil.nombre.is_empty() {
             return Err(AppError::Validation("El nombre del perfil es requerido".to_string()));

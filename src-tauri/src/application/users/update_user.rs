@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::domain::auth::access::Access;
 use crate::domain::error::AppError;
 use crate::domain::perfiles::repository::PerfilRepository;
 use crate::domain::services::password_service::PasswordService;
@@ -23,12 +24,20 @@ impl UpdateUserUseCase {
         Self { user_repository, perfil_repository, password_service }
     }
 
-    pub async fn execute(&self, id: i64, datos: UpdateUser) -> Result<User, AppError> {
+    /// `actor` es quien edita: solo un administrador puede editar a otro administrador o cambiar perfiles.
+    pub async fn execute(&self, id: i64, datos: UpdateUser, actor: &Access) -> Result<User, AppError> {
         let mut user = self
             .user_repository
             .find_by_id(id)
             .await?
             .ok_or_else(|| AppError::NotFound("El usuario no existe".to_string()))?;
+
+        if Access::from_user(&user).is_admin() {
+            actor.require_admin("Solo un administrador puede editar a otro administrador")?;
+        }
+        if datos.perfil_ids.is_some() {
+            actor.require_admin("Solo un administrador puede cambiar los perfiles de un usuario")?;
+        }
 
         if let Some(usuario) = datos.usuario {
             let usuario = usuario.trim().to_string();
