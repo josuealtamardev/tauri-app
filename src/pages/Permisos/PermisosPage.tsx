@@ -2,6 +2,8 @@ import { useEffect, useMemo } from "react";
 
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faKey } from "@fortawesome/free-solid-svg-icons";
 import PageState from "../../components/common/PageState";
 import ReusableTable from "../../components/tables/ReusableTable";
 import { usePermisos } from "../../hooks/usePermisos";
@@ -41,6 +43,7 @@ export default function PermisosPage() {
       <PageMeta title="Permisos" description="Administración de los permisos (módulos) del sistema." />
       <PageBreadcrumb
         pageTitle="Permisos"
+        icon={<FontAwesomeIcon icon={faKey} className="size-5" />}
         description="Cada permiso representa un módulo del sistema."
         links={[{ label: "Inicio", path: "/" }, { label: "Permisos" }]}
       />

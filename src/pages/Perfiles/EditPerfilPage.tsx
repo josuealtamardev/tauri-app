@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import PageMeta from "../../components/common/PageMeta";
-import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import FormPageBreadcrumb from "../../components/common/FormPageBreadcrumb";
 import PageState from "../../components/common/PageState";
 import { usePerfiles } from "../../hooks/usePerfiles";
 import { usePermissions } from "../../hooks/usePermissions";
@@ -40,10 +40,7 @@ export default function EditPerfilPage() {
   return (
     <>
       <PageMeta title="Editar perfil" description="Editar un perfil de usuario." />
-      <PageBreadcrumb
-        pageTitle="Editar perfil"
-        links={[{ label: "Inicio", path: "/" }, { label: "Perfiles", path: "/perfiles" }, { label: "Editar" }]}
-      />
+      <FormPageBreadcrumb mode="edit" entity="perfil" listLabel="Perfiles" listPath="/perfiles" />
 
       <div className="max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-theme-xs">
         <PageState loading={loading} error={error} onRetry={load} loadingText="Cargando perfil...">

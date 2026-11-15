@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import PageMeta from "../../components/common/PageMeta";
-import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import FormPageBreadcrumb from "../../components/common/FormPageBreadcrumb";
 import PageState from "../../components/common/PageState";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useUsuarios } from "../../hooks/useUsuarios";
@@ -40,10 +40,7 @@ export default function EditUsuarioPage() {
   return (
     <>
       <PageMeta title="Editar usuario" description="Editar un usuario del sistema." />
-      <PageBreadcrumb
-        pageTitle="Editar usuario"
-        links={[{ label: "Inicio", path: "/" }, { label: "Usuarios", path: "/usuarios" }, { label: "Editar" }]}
-      />
+      <FormPageBreadcrumb mode="edit" entity="usuario" listLabel="Usuarios" listPath="/usuarios" />
 
       <div className="max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-theme-xs">
         <PageState loading={loading} error={error} onRetry={load} loadingText="Cargando usuario...">

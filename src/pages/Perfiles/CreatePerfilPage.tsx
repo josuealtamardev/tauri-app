@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 
 import PageMeta from "../../components/common/PageMeta";
-import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import FormPageBreadcrumb from "../../components/common/FormPageBreadcrumb";
 import { usePerfiles } from "../../hooks/usePerfiles";
 import { usePermissions } from "../../hooks/usePermissions";
 import PerfilForm from "./components/PerfilForm";
@@ -15,10 +15,7 @@ export default function CreatePerfilPage() {
   return (
     <>
       <PageMeta title="Nuevo perfil" description="Crear un perfil de usuario." />
-      <PageBreadcrumb
-        pageTitle="Nuevo perfil"
-        links={[{ label: "Inicio", path: "/" }, { label: "Perfiles", path: "/perfiles" }, { label: "Nuevo" }]}
-      />
+      <FormPageBreadcrumb mode="create" entity="perfil" listLabel="Perfiles" listPath="/perfiles" />
 
       <div className="max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-theme-xs">
         <PerfilForm

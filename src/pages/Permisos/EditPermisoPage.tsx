@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import PageMeta from "../../components/common/PageMeta";
-import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import FormPageBreadcrumb from "../../components/common/FormPageBreadcrumb";
 import PageState from "../../components/common/PageState";
 import { usePermisos } from "../../hooks/usePermisos";
 import type { Permiso } from "../../types/permiso";
@@ -38,10 +38,7 @@ export default function EditPermisoPage() {
   return (
     <>
       <PageMeta title="Editar permiso" description="Editar un permiso del sistema." />
-      <PageBreadcrumb
-        pageTitle="Editar permiso"
-        links={[{ label: "Inicio", path: "/" }, { label: "Permisos", path: "/permisos" }, { label: "Editar" }]}
-      />
+      <FormPageBreadcrumb mode="edit" entity="permiso" listLabel="Permisos" listPath="/permisos" />
 
       <div className="max-w-2xl rounded-2xl border border-border bg-surface p-6 shadow-theme-xs">
         <PageState loading={loading} error={error} onRetry={load} loadingText="Cargando permiso...">

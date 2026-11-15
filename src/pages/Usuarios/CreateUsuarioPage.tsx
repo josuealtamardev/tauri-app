@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 
 import PageMeta from "../../components/common/PageMeta";
-import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import FormPageBreadcrumb from "../../components/common/FormPageBreadcrumb";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useUsuarios } from "../../hooks/useUsuarios";
 import UsuarioForm from "./components/UsuarioForm";
@@ -15,10 +15,7 @@ export default function CreateUsuarioPage() {
   return (
     <>
       <PageMeta title="Nuevo usuario" description="Crear un usuario del sistema." />
-      <PageBreadcrumb
-        pageTitle="Nuevo usuario"
-        links={[{ label: "Inicio", path: "/" }, { label: "Usuarios", path: "/usuarios" }, { label: "Nuevo" }]}
-      />
+      <FormPageBreadcrumb mode="create" entity="usuario" listLabel="Usuarios" listPath="/usuarios" />
 
       <div className="max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-theme-xs">
         <UsuarioForm

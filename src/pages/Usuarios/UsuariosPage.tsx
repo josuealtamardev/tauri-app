@@ -2,6 +2,8 @@ import { useEffect, useMemo } from "react";
 
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUsers } from "@fortawesome/free-solid-svg-icons";
 import PageState from "../../components/common/PageState";
 import ReusableTable from "../../components/tables/ReusableTable";
 import { useAuth } from "../../hooks/useAuth";
@@ -54,6 +56,7 @@ export default function UsuariosPage() {
       <PageMeta title="Usuarios" description="Administración de los usuarios del sistema." />
       <PageBreadcrumb
         pageTitle="Usuarios"
+        icon={<FontAwesomeIcon icon={faUsers} className="size-5" />}
         description="Personas que pueden iniciar sesión en el sistema."
         links={[{ label: "Inicio", path: "/" }, { label: "Usuarios" }]}
       />

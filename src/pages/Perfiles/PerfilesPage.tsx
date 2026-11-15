@@ -2,6 +2,8 @@ import { useEffect, useMemo } from "react";
 
 import PageMeta from "../../components/common/PageMeta";
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faIdBadge } from "@fortawesome/free-solid-svg-icons";
 import PageState from "../../components/common/PageState";
 import ReusableTable from "../../components/tables/ReusableTable";
 import { usePerfiles } from "../../hooks/usePerfiles";
@@ -43,6 +45,7 @@ export default function PerfilesPage() {
       <PageMeta title="Perfiles" description="Administración de los perfiles de usuario." />
       <PageBreadcrumb
         pageTitle="Perfiles"
+        icon={<FontAwesomeIcon icon={faIdBadge} className="size-5" />}
         description="Un perfil agrupa los permisos que se asignan a los usuarios."
         links={[{ label: "Inicio", path: "/" }, { label: "Perfiles" }]}
       />
